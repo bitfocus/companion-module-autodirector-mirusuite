@@ -3,7 +3,8 @@ import { InstanceStatus } from '@companion-module/base'
 import { MiruSuiteModuleInstance } from '../main.js'
 import { getComponentOfType } from '../scripts/helpers.js'
 import createClient, { type Client } from 'openapi-fetch'
-import { paths } from './openapi.js'
+import type { components, paths } from './openapi.js'
+import { productionFeedbacks } from '../production.js'
 import type {
 	ActivePreset,
 	Device,
@@ -58,6 +59,13 @@ export default class Backend {
 					const requestUrl = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
 					const projectLoadConflict =
 						response.status === 409 && new URL(requestUrl, this.baseUrl).pathname === '/api/projects/load'
+					const pathname = new URL(requestUrl, this.baseUrl).pathname
+					const productionEndpoint =
+						/^(?:\/api\/autocut\/(?:ambientMode(?:Override)?|videoOverride\/\d+)|\/api\/switcher\/edl(?:\/(?:start|stop))?|\/api\/projects\/active\/presets\/unreachable|\/api\/devices\/\d+\/person-distributor\/.*)$/.test(
+							pathname,
+						)
+					// Optional endpoints and rejected production commands do not change connection health.
+					if (productionEndpoint && !response.ok) return response
 					if (!response.ok && !projectLoadConflict) {
 						throw new Error(`MiruSuite returned ${response.status} ${response.statusText}`)
 					}
@@ -90,6 +98,7 @@ export default class Backend {
 							'autoCutState',
 							'dominantSpeaker',
 							'dominantSpeakerOverride',
+							...productionFeedbacks,
 						)
 					}
 					throw error
@@ -120,6 +129,82 @@ export default class Backend {
 			this.self.updateStatus(InstanceStatus.ConnectionFailure)
 			throw error
 		}
+	}
+
+	async loadAmbientMode(): Promise<components['schemas']['AmbientModeStatus'] | undefined> {
+		return (await this.client.GET('/api/autocut/ambientMode')).data
+	}
+
+	async setAmbientMode(override: components['schemas']['AmbientModeOverride']): Promise<void> {
+		this.requireProductionSuccess(
+			await this.client.POST('/api/autocut/ambientModeOverride', {
+				params: { query: { override } },
+			}),
+		)
+	}
+
+	async loadPresentationOverride(
+		deviceId: number,
+	): Promise<components['schemas']['PresentationVideoOverride'] | undefined> {
+		return (await this.client.GET('/api/autocut/videoOverride/{deviceId}', { params: { path: { deviceId } } })).data
+	}
+
+	async setPresentationOverride(deviceId: number, override: boolean): Promise<void> {
+		this.requireProductionSuccess(
+			await this.client.POST('/api/autocut/videoOverride/{deviceId}', {
+				params: { path: { deviceId }, query: { override } },
+			}),
+		)
+	}
+
+	async loadEdlRecording(): Promise<components['schemas']['EdlRecordingStatus'] | undefined> {
+		return (await this.client.GET('/api/switcher/edl')).data
+	}
+
+	async setEdlRecording(recording: boolean): Promise<void> {
+		this.requireProductionSuccess(
+			await this.client.POST(recording ? '/api/switcher/edl/start' : '/api/switcher/edl/stop'),
+		)
+	}
+
+	async loadUnreachablePresets(): Promise<components['schemas']['UnreachablePreset'][] | undefined> {
+		return (await this.client.GET('/api/projects/active/presets/unreachable')).data
+	}
+
+	async loadPersonDistributor(deviceId: number): Promise<components['schemas']['PersonDistributorState'] | undefined> {
+		return (
+			await this.client.GET('/api/devices/{deviceId}/person-distributor/state', {
+				params: { path: { deviceId } },
+			})
+		).data
+	}
+
+	async decideRedistribution(
+		deviceId: number,
+		cameraDeviceId: number,
+		personId: number,
+		confirm: boolean,
+	): Promise<void> {
+		this.requireProductionSuccess(
+			await this.client.POST(
+				confirm
+					? '/api/devices/{deviceId}/person-distributor/confirm'
+					: '/api/devices/{deviceId}/person-distributor/dismiss',
+				{ params: { path: { deviceId } }, body: { cameraDeviceId, personId } },
+			),
+		)
+	}
+
+	async releaseManualAssignment(deviceId: number, cameraDeviceId: number): Promise<void> {
+		this.requireProductionSuccess(
+			await this.client.POST('/api/devices/{deviceId}/person-distributor/cameras/{cameraDeviceId}/release', {
+				params: { path: { deviceId, cameraDeviceId } },
+			}),
+		)
+	}
+
+	private requireProductionSuccess({ response }: { response: Response }): void {
+		if (!response.ok) throw new Error(`MiruSuite returned HTTP ${response.status} for the production command`)
 	}
 
 	async loadDevices(): Promise<Device[]> {

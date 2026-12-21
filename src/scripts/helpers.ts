@@ -54,7 +54,10 @@ export function hasPTZController(device: Device | undefined): boolean {
 		device.components?.sonyViscaController ??
 		device.components?.marshallViscaController ??
 		device.components?.telycamViscaController ??
-		device.components?.unrealEngineController ??
+		device.components?.stageSimulatorController ??
+		(device.components && 'unrealEngineController' in device.components
+			? device.components.unrealEngineController
+			: undefined) ??
 		device.components?.simulatedCropController ??
 		device.components?.zCamViscaController ??
 		device.components?.obsbotViscaController,

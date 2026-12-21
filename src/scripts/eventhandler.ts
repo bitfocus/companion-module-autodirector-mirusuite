@@ -2,6 +2,7 @@ import { InstanceStatus } from '@companion-module/base'
 import EventSource from 'eventsource'
 import type { GUIUpdate, State } from '../api/types.js'
 import type MiruSuiteModuleInstance from '../main.js'
+import { productionFeedbacks, refreshProduction } from '../production.js'
 
 export class EventHandler {
 	private guiSource: EventSource | null = null
@@ -49,6 +50,7 @@ export class EventHandler {
 				'autoCutState',
 				'dominantSpeaker',
 				'dominantSpeakerOverride',
+				...productionFeedbacks,
 			)
 		}
 		source.onopen = () => {
@@ -83,6 +85,7 @@ export class EventHandler {
 				'autoCutState',
 				'dominantSpeaker',
 				'dominantSpeakerOverride',
+				...productionFeedbacks,
 			)
 			this.self.log('warn', 'MiruSuite live state stream disconnected; waiting for automatic reconnect')
 		}
@@ -102,9 +105,35 @@ export class EventHandler {
 		try {
 			const data = JSON.parse(rawData) as GUIUpdate
 			switch (data.type) {
+				case 'AUTO_CUT_AMBIENT_MODE_UPDATED':
+				case 'AUTO_CUT_VIDEO_OVERRIDE_UPDATED':
+				case 'EDL_RECORDING_UPDATED':
+				case 'UNREACHABLE_PRESETS_UPDATED': {
+					const kind = {
+						AUTO_CUT_AMBIENT_MODE_UPDATED: 'ambient',
+						AUTO_CUT_VIDEO_OVERRIDE_UPDATED: 'presentation',
+						EDL_RECORDING_UPDATED: 'edl',
+						UNREACHABLE_PRESETS_UPDATED: 'unreachable',
+					} as const
+					if (await refreshProduction(this.self, kind[data.type])) this.self.updateDefinitions()
+					this.self.updateVariableValues()
+					this.self.checkFeedbacks(...productionFeedbacks)
+					break
+				}
+				case 'PROJECT_UPDATED': {
+					this.self.store.projectRefreshes++
+					this.self.store.clearLiveState()
+					this.self.updateVariableValues()
+					this.self.checkFeedbacks(...productionFeedbacks)
+					try {
+						await this.self.updateConfiguration()
+					} finally {
+						this.self.store.projectRefreshes--
+					}
+					break
+				}
 				case 'DEVICES_UPDATED':
 				case 'PERSONS_UPDATED':
-				case 'PROJECT_UPDATED':
 					await this.self.updateConfiguration()
 					break
 				case 'COMPONENTS_UPDATED': {
@@ -116,11 +145,20 @@ export class EventHandler {
 					this.self.updateVariableValues()
 					this.self.checkFeedbacks('activePreset')
 					break
-				case 'SWITCHER_STATE_UPDATED':
-					if (await this.self.store.loadLiveInputs()) this.self.updateDefinitions()
+				case 'SWITCHER_STATE_UPDATED': {
+					const before = this.self.store.getSwitcherState?.()
+					const inputsChanged = await this.self.store.loadLiveInputs()
+					const after = this.self.store.getSwitcherState?.()
+					const switcherChanged = before?.type !== after?.type || before?.connectionStatus !== after?.connectionStatus
+					if (switcherChanged) {
+						await refreshProduction(this.self, 'edl')
+						this.self.checkFeedbacks('edlRecording')
+					}
+					if (inputsChanged || switcherChanged) this.self.updateDefinitions()
 					this.self.updateVariableValues()
 					this.self.checkFeedbacks('liveDevice', 'liveInput', 'switcherBusInput')
 					break
+				}
 				case 'AUTO_CUT_UPDATED':
 					await this.self.store.loadDevices()
 					await this.self.store.loadAutoCutEnabled()
@@ -169,6 +207,7 @@ export class EventHandler {
 				'musicFollowerPieceSelected',
 				'musicFollowerSetlistEntrySelected',
 				'dominantSpeaker',
+				...productionFeedbacks,
 			)
 		} catch (error) {
 			this.self.log('error', `Error handling MiruSuite live state: ${String(error)}`)

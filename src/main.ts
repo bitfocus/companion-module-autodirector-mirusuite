@@ -8,6 +8,7 @@ import { UpdatePresets } from './presets.js'
 import { EventHandler } from './scripts/eventhandler.js'
 import { Store } from './scripts/store.js'
 import { UpdateVariableDefinitions, UpdateVariableValues } from './variables.js'
+import { productionFeedbacks, refreshProduction } from './production.js'
 
 export class MiruSuiteModuleInstance extends InstanceBase<MiruSuiteInstanceTypes> {
 	config!: ModuleConfig
@@ -48,6 +49,7 @@ export class MiruSuiteModuleInstance extends InstanceBase<MiruSuiteInstanceTypes
 	private async connect(): Promise<void> {
 		this.eventHandler?.close()
 		this.eventHandler = null
+		this.store.clearLiveState()
 		this.backend = new Backend(this)
 		this.connectionState = 'Connecting'
 		await this.backend.setup(this.config.host, this.config.port, this.config.username, this.secrets.password ?? '')
@@ -75,6 +77,7 @@ export class MiruSuiteModuleInstance extends InstanceBase<MiruSuiteInstanceTypes
 		if (!this.backend) throw new Error('Backend not initialized')
 		try {
 			await this.store.loadConfiguration()
+			await refreshProduction(this)
 		} catch (error) {
 			this.connectionState = 'Disconnected'
 			this.updateStatus(InstanceStatus.ConnectionFailure)
@@ -106,6 +109,7 @@ export class MiruSuiteModuleInstance extends InstanceBase<MiruSuiteInstanceTypes
 			'musicFollower',
 			'orchestraSetting',
 			'vMixFramerEnabled',
+			...productionFeedbacks,
 		)
 	}
 

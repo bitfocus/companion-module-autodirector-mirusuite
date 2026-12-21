@@ -3,9 +3,11 @@ import { ptzArrowValues } from './static/arrows.js'
 import type { Device } from './api/types.js'
 import type { MiruSuiteModuleInstance } from './main.js'
 import { getInputComponentType, hasPTZController } from './scripts/helpers.js'
+import { productionVariables } from './production.js'
 
 export function UpdateVariableDefinitions(self: MiruSuiteModuleInstance): void {
 	const definitions: Record<string, { name: string }> = {
+		...productionVariables(self).definitions,
 		connection: { name: 'Connection status' },
 		device_count: { name: 'Configured devices' },
 		video_device_count: { name: 'Video devices' },
@@ -116,6 +118,7 @@ function buildVariableValues(self: MiruSuiteModuleInstance): Record<string, Json
 	const shotState = liveShots?.target === 'autoCutShotState' ? liveShots : undefined
 	const orchestra = self.store.getOrchestraSettings()
 	const values: Record<string, JsonValue> = {
+		...productionVariables(self).values,
 		connection: self.connectionState,
 		device_count: devices.length,
 		video_device_count: videoDevices.length,

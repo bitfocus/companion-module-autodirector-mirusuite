@@ -16,8 +16,12 @@ import type {
 } from '../api/types.js'
 import { getDirectorType, getInputComponentType } from './helpers.js'
 import Backend from '../api/backend.js'
+import { ProductionSnapshots } from './production-snapshots.js'
 
 export class Store {
+	readonly productionSnapshots = new ProductionSnapshots()
+	liveStateGeneration = 0
+	projectRefreshes = 0
 	private self: MiruSuiteModuleInstance
 	private devices: Device[] = []
 	private activePresetMap: { [name: string]: ActivePreset } = {}
@@ -35,6 +39,7 @@ export class Store {
 	private setlists: Setlist[] = []
 	private musicFollowerStates = new Map<number, MusicFollowerState>()
 	private liveStates = new Map<string, State>()
+	private personDistributorRequest: object | undefined
 	private autoCutStateReceivedAt: number | null = null
 	private configurationLoaded = false
 
@@ -346,6 +351,28 @@ export class Store {
 		return this.liveStates.get(`${target}:${deviceId ?? 'global'}`)
 	}
 
+	async refreshPersonDistributors(backend: Backend): Promise<void> {
+		const request = {}
+		this.personDistributorRequest = request
+		await Promise.all(
+			this.getDevices().flatMap(({ id, components }) => {
+				if (id === undefined || !components?.personDistributor) return []
+				const previous = this.getLiveState('personDistributor', id)
+				return [
+					backend.loadPersonDistributor(id).then((value) => {
+						if (
+							value &&
+							this.personDistributorRequest === request &&
+							this.getLiveState('personDistributor', id) === previous
+						) {
+							this.applyLiveState({ ...value, target: 'personDistributor', deviceId: id })
+						}
+					}),
+				]
+			}),
+		)
+	}
+
 	getAutoCutRemainingTime(now = Date.now()): number {
 		const state = this.getLiveState('autoCutState')
 		if (state?.target !== 'autoCutState' || state.remainingTime === undefined) return -1
@@ -370,6 +397,9 @@ export class Store {
 	}
 
 	clearLiveState(): void {
+		this.productionSnapshots.clear()
+		this.liveStateGeneration++
+		this.personDistributorRequest = undefined
 		this.liveStates.clear()
 		this.musicFollowerStates.clear()
 		this.autoCutStateReceivedAt = null

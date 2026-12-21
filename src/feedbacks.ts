@@ -14,6 +14,7 @@ import {
 	getComponentsOfType,
 } from './scripts/helpers.js'
 import { type ComponentState, type OrchestraSettings } from './api/types.js'
+import { productionFeedbackDefinitions } from './production.js'
 
 export function UpdateFeedbacks(self: MiruSuiteModuleInstance): void {
 	const backend = self.backend
@@ -39,6 +40,7 @@ export function UpdateFeedbacks(self: MiruSuiteModuleInstance): void {
 				}
 			: { id: 'input' as const, type: 'textinput' as const, label: 'Input', default: '' }
 	self.setFeedbackDefinitions({
+		...productionFeedbackDefinitions(self),
 		enabledComponentType: {
 			name: 'Component Type Enabled',
 			type: 'boolean',
