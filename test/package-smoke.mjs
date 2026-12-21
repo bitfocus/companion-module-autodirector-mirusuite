@@ -1,15 +1,17 @@
 /* eslint n/no-unpublished-import: "off" */
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, existsSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { Store } from '../dist/scripts/store.js'
 
 // Exercise the distributable bundle from an isolated directory with no asset files.
+// The package is named after the version in package.json, so the default tracks each release.
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
 mkdirSync('.yarn', { recursive: true })
 const directory = mkdtempSync(resolve('.yarn/package-smoke-'))
-execFileSync('tar', ['-xf', resolve(process.argv[2] ?? 'autodirector-mirusuite-1.1.1.tgz'), '-C', directory])
+execFileSync('tar', ['-xf', resolve(process.argv[2] ?? `autodirector-mirusuite-${version}.tgz`), '-C', directory])
 const moduleDirectory = resolve(directory, 'autodirector-mirusuite')
 assert.equal(existsSync(resolve(moduleDirectory, 'static/arrows/n.png')), false)
 const { MiruSuiteModuleInstance, UpgradeScripts } = await import(
