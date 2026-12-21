@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/auto-setup/devices/{id}/shot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Capture and detect people in a camera shot */
+        get: operations["captureAutoSetupShot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/autocut": {
         parameters: {
             query?: never;
@@ -13,6 +30,60 @@ export interface paths {
         };
         /** Get AutoCut running state and config. */
         get: operations["getAutoCutSettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/autocut/ambientMode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get whether AutoCut is in ambient mode, its manual override, the playout state and whether a Speaker on a Microphone that interrupts ambient mode is currently suspending it. */
+        get: operations["getAmbientModeStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/autocut/ambientModeOverride": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Force ambient mode on or off, or let it follow the playout channels (AUTO). The override is not persisted. */
+        post: operations["setAmbientModeOverride"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/autocut/audioActivity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get current Microphone and Playout Channel activity
+         * @description Poll the enabled Microphones and Playout Channels in the active project. For example: `curl --fail http://localhost:8080/api/autocut/audioActivity`. Use each deviceId to select a device and deviceName for display. Both arrays are complete snapshots; an empty array means there are no enabled roles of that kind. Speech detection continues while AutoCut is stopped. For a one-second release after a host finishes speaking, find the host Microphone in the latest snapshot and require `!host.speaking && Date.now() - Date.parse(host.since) > 1000`. The same snapshot is available as target `audioActivity` on GET /api/state. Use HTTP Basic credentials if configured. On license tiers that require UI authentication for REST requests, also send a valid X-Client-Token header.
+         */
+        get: operations["getAudioActivity"];
         put?: never;
         post?: never;
         delete?: never;
@@ -141,6 +212,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/autocut/videoOverride/{deviceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the presentation video override */
+        get: operations["getPresentationVideoOverride"];
+        put?: never;
+        /** Set the presentation video override */
+        post: operations["setPresentationVideoOverride"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/config/credentials": {
         parameters: {
             query?: never;
@@ -193,6 +282,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/config/freed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the application-wide FreeD settings */
+        get: operations["getFreeDSettings"];
+        /**
+         * Update the application-wide FreeD settings
+         * @description Changing the port reopens the FreeD socket. Cameras configured for the old port must be reconfigured; MiruSuite does this automatically for cameras it configured itself.
+         */
+        put: operations["setFreeDSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/config/freed/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the state of the FreeD receiver
+         * @description Lists whether the FreeD port is open and which devices sent FreeD packets.
+         */
+        get: operations["getFreeDStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/config/general-settings": {
         parameters: {
             query?: never;
@@ -205,6 +335,75 @@ export interface paths {
         put?: never;
         /** Update persisted general application settings */
         post: operations["setGeneralSettings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/config/mcp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read MCP settings */
+        get: operations["McpSettingsResource_get"];
+        /** Configure MCP without restarting */
+        put: operations["McpSettingsResource_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/config/mcp/documentation/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refresh MCP documentation now */
+        post: operations["McpSettingsResource_refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/config/mcp/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read MCP connection and documentation status */
+        get: operations["McpSettingsResource_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/config/mcp/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Rotate MCP access token and revoke connections */
+        post: operations["McpSettingsResource_rotate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -504,6 +703,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/devices/discover/ndi/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stream NDI sources as they are found
+         * @description Each source is sent as soon as the NDI finder sees it and again with `described` set once its web control and metadata (manufacturer, model) are known. The stream ends when the finder finds no more sources, after about 2 to 15 seconds.
+         */
+        get: operations["streamNDI"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/devices/discover/network": {
         parameters: {
             query?: never;
@@ -530,6 +749,43 @@ export interface paths {
         };
         /** List all available webcams */
         get: operations["discoverWebcam"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices/discover/webcam/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stream webcams as they are found
+         * @description Each webcam is sent as soon as its port is read, with a preview frame unless it is already in use. The stream ends once every port was tried.
+         */
+        get: operations["streamWebcam"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices/{deviceId}/music-follower/coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Analyze full-piece camera coverage for the persisted Music Follower selection */
+        get: operations["OrchestraCoverageResource_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -708,6 +964,108 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/devices/{deviceId}/person-distributor/cameras/{cameraDeviceId}/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** End the Manual Assignment of a Distributed Camera so the Person Distributor may move it again */
+        post: operations["releaseManualAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices/{deviceId}/person-distributor/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the Cameras the Person Distributor could distribute, with reasons for ineligible ones */
+        get: operations["getDistributedCameraCandidates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices/{deviceId}/person-distributor/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm a pending Redistribution */
+        post: operations["confirmRedistribution"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices/{deviceId}/person-distributor/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss a pending Redistribution until the situation changes */
+        post: operations["dismissRedistribution"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices/{deviceId}/person-distributor/redistribution-behaviors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the Redistribution Behaviors the License Tier offers, marking the default */
+        get: operations["getRedistributionBehaviors"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices/{deviceId}/person-distributor/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get what the Person Distributor does now */
+        get: operations["getPersonDistributorState"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/devices/{id}": {
         parameters: {
             query?: never;
@@ -833,6 +1191,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/devices/{id}/controller/focus/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the focus features supported by a device's PTZ controller */
+        get: operations["getPtzFocusCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/devices/{id}/controller/focus/demand": {
         parameters: {
             query?: never;
@@ -850,6 +1225,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/devices/{id}/controller/freed/configure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Make the camera send FreeD to MiruSuite
+         * @description Sends the camera this computer's IP address on the network interface that routes to the camera, together with the configured FreeD port, and enables FreeD output. Only cameras whose FreeD output MiruSuite can configure support this (currently OBSBOT).
+         */
+        post: operations["configureFreeDOutput"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/devices/{id}/controller/home": {
         parameters: {
             query?: never;
@@ -860,6 +1255,63 @@ export interface paths {
         get?: never;
         /** Save the current camera position as the home position */
         put: operations["saveHome"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices/{id}/controller/latency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the Camera Latency of a device's PTZ controller
+         * @description How late the Camera's reported position (Position Latency) and the picture of its video input (Picture Latency) show the effect of a movement command, where each value comes from (default, saved or measured) and how clearly it was measured. MiruSuite measures both while the Camera moves, whoever moves it, and saves them for the Registered Camera, the Picture Latency per kind of Device Input. Poll it; it is not part of any state stream.
+         */
+        get: operations["getCameraLatency"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices/{id}/controller/latency/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset the Camera Latency of a device's PTZ controller to its default
+         * @description Forgets the measured and saved values; measuring starts again from the default.
+         */
+        post: operations["resetCameraLatency"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices/{id}/deletion-impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preview linked items affected by deleting a device */
+        get: operations["getDeviceDeletionImpact"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1057,6 +1509,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/devices/{id}/microphone/identify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start or stop blinking the microphone's LED */
+        post: operations["identifyMicrophone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices/{id}/microphone/trust-certificate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Trust the certificate the microphone presents instead of the previous one */
+        post: operations["trustMicrophoneCertificate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/devices/{id}/panorama": {
         parameters: {
             query?: never;
@@ -1076,6 +1562,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/devices/{id}/panorama/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List saved device panoramas */
+        get: operations["listPanoramaImages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices/{id}/panorama/images/{panoramaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a saved panorama JPEG */
+        get: operations["getPanoramaImage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices/{id}/panorama/images/{panoramaId}/coordinates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get panorama PT coordinates */
+        get: operations["getPanoramaCoordinates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/devices/{id}/panorama/latest": {
         parameters: {
             query?: never;
@@ -1088,6 +1625,30 @@ export interface paths {
         put?: never;
         post?: never;
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/devices/{id}/tracker/companions/{personId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep another person in the picture together with the tracking target
+         * @description Starts or extends Group Framing. Without a tracking target, the person becomes it. A person that is not tracked is ignored. Setting another target person ends the group.
+         */
+        post: operations["addCompanion"];
+        /**
+         * Remove the tracking target or a companion from the group
+         * @description If the tracking target is removed, the next person picked becomes it.
+         */
+        delete: operations["removeFromGroup"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1560,6 +2121,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/license/warning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a warning about the last license refresh, e.g. that the clock of this computer is off */
+        get: operations["getLicenseWarning"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/orchestra/instrument-catalog": {
         parameters: {
             query?: never;
@@ -1994,6 +2572,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/orchestra/pieces/{pieceId}/score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get score and page markers */
+        get: operations["MusicScoreResource_get"];
+        /** Upload or replace score PDF */
+        put: operations["MusicScoreResource_upload"];
+        post?: never;
+        /** Remove score and page markers */
+        delete: operations["MusicScoreResource_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orchestra/pieces/{pieceId}/score/document.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read score PDF */
+        get: operations["MusicScoreResource_pdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orchestra/pieces/{pieceId}/score/markers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record page turn */
+        post: operations["MusicScoreResource_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orchestra/pieces/{pieceId}/score/markers/{markerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit page turn */
+        put: operations["MusicScoreResource_update"];
+        post?: never;
+        /** Delete page turn */
+        delete: operations["MusicScoreResource_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/orchestra/pieces/{pieceId}/skip-regions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace applause and silence regions on the original recording */
+        put: operations["MusicPieceResource_replaceSkipRegions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/orchestra/setlists": {
         parameters: {
             query?: never;
@@ -2186,6 +2852,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/active/presets/drafts/{deviceId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the active panorama preset draft for a device */
+        get: operations["getPresetDraft"];
+        put?: never;
+        /** Create or replace a panorama preset draft */
+        post: operations["createPresetDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/active/presets/drafts/{deviceId}/{draftId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel a panorama preset draft */
+        delete: operations["cancelPresetDraft"];
+        options?: never;
+        head?: never;
+        /** Update a panorama preset draft */
+        patch: operations["updatePresetDraft"];
+        trace?: never;
+    };
+    "/api/projects/active/presets/drafts/{deviceId}/{draftId}/finalize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save a panorama draft as a preset */
+        post: operations["finalizePresetDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/active/presets/gaincontrol": {
         parameters: {
             query?: never;
@@ -2272,6 +2991,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/active/presets/quick-edit/protection/{leaseId}/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Renew quick-edit camera protection */
+        put: operations["renewQuickEditProtection"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/active/presets/reapply/{device}": {
         parameters: {
             query?: never;
@@ -2283,6 +3019,26 @@ export interface paths {
         put?: never;
         /** Plays the already active preset. Useful if the camera has already moved away */
         post: operations["playActivePreset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/active/presets/unreachable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the presets that a camera did not reach after moving
+         * @description Held in memory per preset and device. An entry clears when the preset becomes applied on that device or when the preset is saved, edited or deleted.
+         */
+        get: operations["getUnreachablePresets"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2427,6 +3183,333 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Duplicate a project without loading it */
+        post: operations["duplicateProject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/orchestra/cue-connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read saved cue connections without scheduling analysis */
+        get: operations["CueAssignmentsResource_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/orchestra/cue-connections/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read compact imported cue connection summaries */
+        get: operations["CueAssignmentsResource_groups"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/orchestra/cue-connections/groups/{groupId}/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore all surviving identities in a reviewed music version */
+        post: operations["CueAssignmentsResource_apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/orchestra/cue-connections/groups/{groupId}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read paginated imported cue exceptions */
+        get: operations["CueAssignmentsResource_details"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/orchestra/cue-connections/groups/{groupId}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Discard selected or missing imported cue connections */
+        post: operations["CueAssignmentsResource_dismiss"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/orchestra/pieces/{pieceId}/cue-plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read project cue plan */
+        get: operations["CuePlanResource_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/orchestra/pieces/{pieceId}/cue-plan/assignments/clear": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clear confirmed device cues for all or selected target and shot-size combinations */
+        post: operations["CuePlanResource_clear"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/orchestra/pieces/{pieceId}/cue-plan/assignments/{annotationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Assign a cue to one camera */
+        put: operations["CuePlanResource_put"];
+        post?: never;
+        /** Remove a camera connection */
+        delete: operations["CuePlanResource_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/orchestra/pieces/{pieceId}/cue-plan/auto-plan/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Atomically apply a reviewed automatic cue plan */
+        post: operations["CuePlanResource_apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/orchestra/pieces/{pieceId}/cue-plan/auto-plan/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview automatic device assignments without saving */
+        post: operations["CuePlanResource_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/stage-map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the Stage Map page */
+        get: operations["getStageMap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/stage-map/cameras/{deviceId}/invalidate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark a Camera of the Stage Map invalid
+         * @description For changes MiruSuite cannot detect, e.g. a bumped Camera. A new walk replaces the whole Stage Map; markStageMapCameraValid undoes a mistaken invalidation.
+         */
+        post: operations["invalidateStageMapCamera"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/stage-map/cameras/{deviceId}/mark-valid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Mark an invalid Camera of the Stage Map valid again
+         * @description For when the operator knows the Camera still delivers the picture the stage was walked with, e.g. after a false alarm. The Camera records how its Device is set up now; its samples stay as walked, so a Camera that did move makes the Stage Map wrong without any warning.
+         */
+        post: operations["markStageMapCameraValid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/stage-map/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Predict where the other Cameras see the Persons a Camera sees
+         * @description Keeps the Person Trackers of the Stage Map's Cameras at full rate for two seconds, so poll it while the check view is open. Markers outside 0..1 are out of frame.
+         */
+        get: operations["checkStageMap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/stage-map/model": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the Stage Map's 3D model seen from above
+         * @description Where the Cameras stand and the walk's path on the floor. The 3D model is fitted in the background, in about a second, whenever the Stage Map or its valid Cameras change: poll while the status is FITTING. Answers 404 while mirusuite.stage-map.3d.enabled is false.
+         */
+        get: operations["getStageMapModel"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/stage-map/walk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the progress of the running walk */
+        get: operations["getStageMapWalk"];
+        put?: never;
+        /**
+         * Start walking the stage
+         * @description MiruSuite does not move any Camera for the walk. Directors keep working, so the Cameras can AutoTrack the walker.
+         */
+        post: operations["startStageMapWalk"];
+        /** Cancel the walk and discard its samples */
+        delete: operations["cancelStageMapWalk"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/projects/{projectId}/stage-map/walk/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish the walk and save the Stage Map
+         * @description Replaces any existing Stage Map of the project. Needs enough samples spread across the stage for every pair of Cameras.
+         */
+        post: operations["finishStageMapWalk"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ptz-camera-references": {
         parameters: {
             query?: never;
@@ -2478,6 +3561,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ptz/calibration/batch/{batchId}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the combined report of a calibration batch, with camera, software version and verdict */
+        get: operations["getCalibrationReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ptz/calibration/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the reports of every calibration in one file, one report per batch */
+        get: operations["getAllCalibrationReports"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ptz/calibration/start": {
         parameters: {
             query?: never;
@@ -2487,8 +3604,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start a calibration for Panasonic PTZ */
+        /** Start a calibration of one axis */
         post: operations["startCalibration"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/ptz/calibration/start/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calibrate several axes of one camera, one after another, with a combined report */
+        post: operations["startCalibrationBatch"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2546,6 +3680,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/ptz/calibration/{index}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the report of a calibration: its whole batch, or the calibration alone if it was started on its own */
+        get: operations["getCalibrationReportForCalibration"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/socket/ticket": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Issue a single-use ticket to open the GUI WebSocket */
+        get: operations["SocketTicketResource_issueTicket"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/state": {
         parameters: {
             query?: never;
@@ -2553,7 +3721,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get the state stream */
+        /**
+         * Get the state stream
+         * @description Connect with `curl --no-buffer --header 'Accept: text/event-stream' http://localhost:8080/api/state` (and HTTP Basic credentials if configured). Each server-sent event contains a JSON state object. For audio activity, read events whose target is `audioActivity`. The first audioActivity event is the current snapshot; each later one is a full replacement when audio activity changes. Replace both cached arrays on every audioActivity event so removed or disabled devices disappear. The passage of time alone produces no event: for a one-second speech release, schedule a local check just after `since + 1000 ms` and re-evaluate the latest Microphone entry.
+         */
         get: operations["streamState"];
         put?: never;
         post?: never;
@@ -2643,7 +3814,7 @@ export interface paths {
         put?: never;
         /**
          * Swap Program and Preview inputs
-         * @description Returns 409 when disconnected, bus state is unavailable, a fallback swap is ambiguous, or a preview camera is moving to a manual preset. For OBS, Cut runs the selected main Studio Mode Transition effect; select Cut in OBS for an immediate switch.
+         * @description Returns 409 when disconnected, bus state is unavailable, a fallback swap is ambiguous, or a preview camera is moving to a preset that blocks cuts during movement. For OBS, Cut runs the selected main Studio Mode Transition effect; select Cut in OBS for an immediate switch.
          */
         post: operations["cutSwitcher"];
         delete?: never;
@@ -2663,6 +3834,142 @@ export interface paths {
         put?: never;
         /** Disconnect from the switcher */
         post: operations["disconnectSwitcher"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/switcher/edl": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get live EDL recording status */
+        get: operations["getEdlRecordingStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/switcher/edl/exports/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the reviewed recording export */
+        get: operations["downloadRecordingExport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/switcher/edl/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List recorded EDL files */
+        get: operations["listEdlFiles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/switcher/edl/files/{filename}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download a recorded EDL file */
+        get: operations["downloadEdlFile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/switcher/edl/files/{filename}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get recording export wizard defaults */
+        get: operations["getRecordingExportDetails"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/switcher/edl/files/{filename}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prepare and review a recording export */
+        post: operations["previewRecordingExport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/switcher/edl/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start a new EDL recording file */
+        post: operations["startEdlRecording"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/switcher/edl/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop live EDL recording */
+        post: operations["stopEdlRecording"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2856,6 +4163,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/system/safe-start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether the server was started in Safe Start after repeated crashes, with no Component, Switcher connection or AutoCut started */
+        get: operations["getSafeStart"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/system/shutdown": {
         parameters: {
             query?: never;
@@ -2959,6 +4283,25 @@ export interface components {
             score?: number;
             reduced?: boolean;
         };
+        AmbientModeConfig: {
+            programTime?: components["schemas"]["ProgramTimeOverride"] | null;
+        };
+        /** @enum {string} */
+        AmbientModeOverride: "AUTO" | "FORCE_ON" | "FORCE_OFF";
+        AmbientModeStatus: {
+            /** @description Whether AutoCut currently ignores speakers and rotates ambient stage shots. */
+            active: boolean;
+            /** @description Manual operator control of ambient mode. */
+            override: components["schemas"]["AmbientModeOverride"];
+            /** @description Whether any enabled playout channel is currently playing. */
+            playoutActive: boolean;
+            /** @description Whether a Speaker on a Microphone that interrupts ambient mode is speaking while a playout channel is playing, so that AutoCut decides as in normal mode. */
+            interrupted: boolean;
+            /** @description Device IDs of the Microphones whose Speakers currently interrupt ambient mode. Empty unless the override is AUTO and a playout channel is playing. */
+            interruptingMicrophoneIds: number[];
+        };
+        /** @enum {string} */
+        AmbientScope: "ALWAYS" | "AMBIENT_ONLY" | "NEVER_IN_AMBIENT";
         AtemProperties: {
             ip?: string;
             /** Format: int32 */
@@ -2968,6 +4311,25 @@ export interface components {
         AudienceAutoCutComponentSettings: {
             programTimeOverride?: components["schemas"]["ProgramTimeOverride"] | null;
         };
+        /** @description Complete activity snapshot for enabled roles in the active project. */
+        AudioActivity: {
+            /** @description Enabled Microphones ordered by device ID; empty when none are enabled. */
+            microphones: components["schemas"]["MicrophoneActivity"][];
+            /** @description Enabled Playout Channels ordered by device ID; empty when none are enabled. */
+            playoutChannels: components["schemas"]["PlayoutChannelActivity"][];
+        };
+        /** @description Current audio activity for enabled roles in the active project. The stream sends one on connection and on every activity change. Each message replaces the preceding audio activity snapshot. */
+        AudioActivityState: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            target: "audioActivity";
+            /** @description Complete enabled Microphone list; empty when none are enabled. */
+            microphones: components["schemas"]["MicrophoneActivity"][];
+            /** @description Complete enabled Playout Channel list; empty when none are enabled. */
+            playoutChannels: components["schemas"]["PlayoutChannelActivity"][];
+        };
         AudioAnalyzerSettings: Record<string, never>;
         AudioAutoCutComponentSettings: {
             reactToAudienceSounds?: boolean;
@@ -2975,6 +4337,13 @@ export interface components {
             /** Format: double */
             baseDecibels?: number;
             staticSpeakerDeviceIds?: number[];
+            interruptsAmbientMode?: boolean;
+            priority?: components["schemas"]["MicrophonePriority"];
+        };
+        AudioChannelSelection: {
+            descriptor?: components["schemas"]["AudioInputDescriptor"];
+            /** Format: int32 */
+            channel?: number;
         };
         AudioInputComponentSettings: {
             descriptor?: components["schemas"]["AudioInputDescriptor"] | null;
@@ -3001,7 +4370,7 @@ export interface components {
                 [key: string]: number;
             };
         };
-        /** @description Audio level state of a source. */
+        /** @description RMS and sample peak levels of an audio source in dBFS. */
         AudioLevelState: {
             /**
              * @description discriminator enum property added by openapi-typescript
@@ -3011,7 +4380,9 @@ export interface components {
             /** Format: int64 */
             deviceId?: number;
             /** Format: double */
-            level?: number;
+            rmsDbfs?: number;
+            /** Format: double */
+            samplePeakDbfs?: number;
         };
         AutoCutConfig: {
             style?: components["schemas"]["AutoCutStyle"];
@@ -3024,6 +4395,10 @@ export interface components {
             preemptiveScheduling?: components["schemas"]["AutoCutPreemptiveScheduling"];
             disableOnManualCut?: boolean;
             waitForHeadTrackingReadiness?: boolean;
+            speakerChangeProtection?: components["schemas"]["AutoCutSpeakerChangeProtection"];
+            /** Format: int32 */
+            multiPersonShotShare?: number;
+            ambientMode?: components["schemas"]["AmbientModeConfig"];
         };
         AutoCutDBO: {
             style?: components["schemas"]["AutoCutStyle"];
@@ -3036,6 +4411,13 @@ export interface components {
             preemptiveScheduling?: components["schemas"]["AutoCutPreemptiveScheduling"];
             disableOnManualCut?: boolean;
             waitForHeadTrackingReadiness?: boolean;
+            speakerChangeProtection?: components["schemas"]["AutoCutSpeakerChangeProtection"];
+            /** Format: int32 */
+            multiPersonShotShare?: number;
+            /** Format: int32 */
+            ambientMinProgramTime?: number;
+            /** Format: int32 */
+            ambientMaxProgramTime?: number;
         };
         /** @description AutoCut update event e.g. cut, detected person, etc. */
         AutoCutEvent: {
@@ -3053,7 +4435,7 @@ export interface components {
             payload?: unknown;
         };
         /** @enum {string} */
-        AutoCutEventType: "CUT" | "STATE_CHANGED" | "PRESENTATION_CHANGED" | "PERSON_TRACKING_CHANGED" | "AUDIO_CHANGED" | "DEBUG" | "PRESET_APPLIED" | "HEAD_TRACKING_READINESS_CHANGED" | "OVERLAY_STATE_CHANGED";
+        AutoCutEventType: "CUT" | "STATE_CHANGED" | "PRESENTATION_CHANGED" | "PERSON_TRACKING_CHANGED" | "AUDIO_CHANGED" | "DEBUG" | "PRESET_APPLIED" | "HEAD_TRACKING_READINESS_CHANGED" | "OVERLAY_STATE_CHANGED" | "PLAYOUT_CHANGED" | "AMBIENT_MODE_CHANGED" | "AMBIENT_INTERRUPTION_CHANGED";
         /** @enum {string} */
         AutoCutPreemptiveScheduling: "NONE" | "STAGE_ONLY" | "FULL";
         AutoCutSettings: {
@@ -3071,6 +4453,8 @@ export interface components {
             timestamp?: number;
             liveShots?: components["schemas"]["ShotDescriptor"][];
         };
+        /** @enum {string} */
+        AutoCutSpeakerChangeProtection: "OFF" | "MEDIUM" | "STRONG";
         /** @description State and substate of the AutoCut state machine. */
         AutoCutState: {
             /**
@@ -3078,15 +4462,21 @@ export interface components {
              * @enum {string}
              */
             target: "autoCutState";
-            state?: components["schemas"]["StateDto"];
+            state?: components["schemas"]["ShotType"];
             subState?: components["schemas"]["SubState"];
             /** Format: double */
             scheduledTime?: number;
             /** Format: double */
             remainingTime?: number;
+            /** @description Whether speaker change protection is currently steering an active stage shot. */
+            speakerChangeProtectionActive?: boolean;
+            /** @description Whether ambient mode is active, i.e. AutoCut ignores speakers and rotates stage shots. */
+            ambientModeActive?: boolean;
         };
         /** @enum {string} */
         AutoCutStyle: "GRANDPA" | "BALANCED" | "GAMER";
+        /** @enum {string} */
+        AutoFocusTrackMode: "GLOBAL" | "FACE" | "FOREGROUND";
         AutoMoveDirectorComponentSettings: {
             /** Format: double */
             delaySeconds?: number;
@@ -3108,6 +4498,75 @@ export interface components {
         };
         /** @enum {string} */
         AutoMoveVariant: "RANDOM" | "PRESET_TRANSITION" | "DISABLED";
+        AutoSetupBox: {
+            /** Format: float */
+            xmin?: number;
+            /** Format: float */
+            xmax?: number;
+            /** Format: float */
+            ymin?: number;
+            /** Format: float */
+            ymax?: number;
+        };
+        AutoSetupKeyPoint: {
+            /** Format: float */
+            x?: number;
+            /** Format: float */
+            y?: number;
+            /** Format: float */
+            score?: number;
+        };
+        AutoSetupPerson: {
+            keyPoints?: components["schemas"]["AutoSetupKeyPoint"][];
+            /** Format: float */
+            headHeight?: number;
+            head?: components["schemas"]["AutoSetupBox"];
+        };
+        AutoSetupShot: {
+            imageBase64?: string;
+            /** Format: double */
+            pan?: number;
+            /** Format: double */
+            tilt?: number;
+            /** Format: double */
+            fov?: number;
+            /** Format: double */
+            aspectRatio?: number;
+            persons?: components["schemas"]["AutoSetupPerson"][];
+        };
+        BeamDirection: {
+            /** Format: int32 */
+            azimuth?: number | null;
+            /** Format: int32 */
+            elevation?: number | null;
+            beamFreeze?: boolean | null;
+        };
+        /** @description Live values of a Beamforming Microphone. */
+        BeamformingMicrophoneState: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            target: "beamformingMicrophone";
+            /** Format: int64 */
+            deviceId?: number;
+            connection?: components["schemas"]["ConnectionState1"];
+            failure?: components["schemas"]["ConnectionFailure"] | null;
+            certificateFingerprint?: string | null;
+            identity?: components["schemas"]["MicrophoneIdentity"] | null;
+            firmware?: components["schemas"]["MicrophoneFirmware"] | null;
+            deviceState?: components["schemas"]["MicrophoneDeviceState"] | null;
+            mounting?: components["schemas"]["MicrophoneMounting"] | null;
+            beamDirection?: components["schemas"]["BeamDirection"] | null;
+            /** Format: int32 */
+            microphoneLevelDb?: number | null;
+            /** Format: int32 */
+            referenceLevelDb?: number | null;
+            roomInUse?: boolean | null;
+            /** Format: int32 */
+            activityLevel?: number | null;
+            muted?: boolean | null;
+        };
         BirdDogControllerSettings: {
             host?: string;
             model?: components["schemas"]["BirdDogModel"];
@@ -3133,6 +4592,8 @@ export interface components {
             tilt?: boolean;
             zoom?: boolean;
         };
+        /** @enum {string} */
+        BodyPoint: "HEAD" | "SHOULDERS" | "HIPS";
         /** @enum {string} */
         Border: "LEFT" | "RIGHT" | "TOP" | "BOTTOM";
         /** @description Describes the amount of deceleration on each border, resulting from the border limits. */
@@ -3182,9 +4643,93 @@ export interface components {
             /** Format: int64 */
             estimatedTimeRemainingMillis?: number;
             sourceFile?: string;
+            batchId?: string;
+            failureReason?: string;
+        };
+        /** @description Calibrations of several axes started together */
+        CalibrationBatch: {
+            batchId?: string;
+            indices?: number[];
+        };
+        /** @description Calibrates several axes of one camera, one after another */
+        CalibrationBatchRequest: {
+            ip?: string;
+            vendor?: components["schemas"]["CalibrationPtzVendor"];
+            dimensions?: components["schemas"]["PTZDimension"][];
+            /** Format: int32 */
+            zoom?: number;
+            /** Format: int32 */
+            speedMode?: number;
+            ndiSourceNameSubstring?: string;
+            /** Format: int64 */
+            deviceId?: number | null;
+            /** Format: double */
+            wideHorizontalFovDegrees?: number | null;
+            /** Format: int32 */
+            fovWideZoom?: number | null;
+            /** Format: int32 */
+            fovTeleZoom?: number | null;
         };
         /** @enum {string} */
         CalibrationPtzVendor: "CANON" | "PANASONIC" | "VISCA" | "VISCA_NDI" | "SONY" | "MARSHALL" | "Z_CAM" | "OBSBOT";
+        /** @description Combined result of a calibration of several axes */
+        CalibrationReport: {
+            batchId?: string;
+            generatedAt?: components["schemas"]["Instant"];
+            softwareVersion?: string;
+            ip?: string;
+            vendor?: string;
+            cameraInfo?: {
+                [key: string]: string;
+            };
+            finished?: boolean;
+            passed?: boolean;
+            axes?: components["schemas"]["CalibrationReportAxis"][];
+        };
+        /** @description Result of one axis in a calibration report */
+        CalibrationReportAxis: {
+            /** Format: int32 */
+            index?: number;
+            dimension?: components["schemas"]["PTZDimension"];
+            status?: components["schemas"]["CalibrationStatus"];
+            passed?: boolean;
+            problems?: string[];
+            warnings?: string[];
+            failureReason?: string;
+            /** Format: int32 */
+            zoom?: number;
+            /** Format: int32 */
+            speedMode?: number;
+            ndiSourceNameSubstring?: string;
+            createdAt?: components["schemas"]["Instant"];
+            startedAt?: components["schemas"]["Instant"];
+            completedAt?: components["schemas"]["Instant"];
+            /** Format: double */
+            progress?: number;
+            sourceFile?: string;
+            /** Format: int32 */
+            plannedSteps?: number;
+            /** Format: int32 */
+            measuredSteps?: number;
+            poorSteps?: number[];
+            reruns?: {
+                [key: string]: number;
+            };
+            stepErrors?: {
+                [key: string]: string[];
+            };
+            speedFits?: components["schemas"]["SpeedFit"][];
+            curve?: {
+                [key: string]: components["schemas"]["PositionTimePair"][];
+            };
+            fov?: components["schemas"]["FovMeasurementReport"] | null;
+        };
+        /** @description All calibration reports in one file */
+        CalibrationReportBundle: {
+            generatedAt?: components["schemas"]["Instant"];
+            softwareVersion?: string;
+            reports?: components["schemas"]["CalibrationReport"][];
+        };
         /** @enum {string} */
         CalibrationStatus: "QUEUED" | "RUNNING" | "COMPLETED" | "STOPPED" | "FAILED";
         /** @description Calibrator including calibration curve */
@@ -3206,15 +4751,25 @@ export interface components {
             /** Format: int64 */
             estimatedTimeRemainingMillis?: number;
             sourceFile?: string;
+            batchId?: string;
             curve?: {
                 [key: string]: components["schemas"]["PositionTimePair"][];
             };
+            speedFits?: components["schemas"]["SpeedFit"][];
+            passed?: boolean;
+            problems?: string[];
+            warnings?: string[];
+            failureReason?: string;
+            stepErrors?: {
+                [key: string]: string[];
+            };
+            fov?: components["schemas"]["FovMeasurementReport"] | null;
         };
         /** @enum {string} */
         CamSyncBoundingBoxVariant: "BODY" | "TORSO" | "HEAD";
         CamSyncDirectorComponentSettings: {
             /** Format: int64 */
-            parentDeviceId?: number;
+            parentDeviceId?: number | null;
             /** Format: double */
             offsetX?: number;
             /** Format: double */
@@ -3238,7 +4793,31 @@ export interface components {
         };
         /** @enum {string} */
         CamSyncSmoothMode: "OFF" | "WHEN_FOLLOWER_IS_LIVE" | "WHEN_LEADER_OR_FOLLOWER_IS_LIVE";
+        /** @description How late a PTZ Camera shows the effect of a movement command, measured while it moves. */
+        CameraLatency: {
+            /** @description How late the Camera's reported position shows a movement command. */
+            positionLatency?: components["schemas"]["LatencyValue"];
+            /** @description How late the picture of the Device's video input shows a movement command; absent without a video input. */
+            pictureLatency?: components["schemas"]["LatencyValue"] | null;
+            /** @description The kind of Device Input the Picture Latency is measured and saved for, e.g. INPUT_NDI; absent without a video input. */
+            deviceInputKind?: string | null;
+        };
+        /** @enum {string} */
+        CameraRole: "FREE" | "HANDING_OFF" | "FOLLOWING" | "MANUAL";
         CameraScheduleAssignment: {
+            /** Format: int64 */
+            annotationId?: number;
+            /** Format: int64 */
+            deviceId?: number;
+            /** Format: int64 */
+            presetId?: number;
+            presetName?: string;
+            status?: components["schemas"]["Status"];
+            reason?: string;
+            /** Format: double */
+            predictedReadySeconds?: number;
+        };
+        CameraScheduleAssignment1: {
             /** Format: int64 */
             deviceId?: number;
             deviceName?: string;
@@ -3259,7 +4838,7 @@ export interface components {
             assignedCameraCount?: number;
             status?: components["schemas"]["Status1"];
             reason?: string;
-            assignments?: components["schemas"]["CameraScheduleAssignment"][];
+            assignments?: components["schemas"]["CameraScheduleAssignment1"][];
         };
         CameraScheduleState: {
             /** Format: int64 */
@@ -3297,11 +4876,11 @@ export interface components {
             message?: string;
         };
         /** @enum {string} */
-        ComponentId: "INPUT_AUDIO" | "INPUT_DECKLINK" | "INPUT_DUMMY" | "INPUT_MJPEG" | "INPUT_NDI" | "INPUT_WEBCAM" | "AUDIO_ANALYZER" | "PERSON_TRACKER" | "HORSE_TRACKER" | "PRESENTATION_ANALYZER" | "DIRECTOR_AUTO_MOVE" | "DIRECTOR_HEAD_TRACKING" | "DIRECTOR_HORSE_TRACKING" | "DIRECTOR_LECTURE" | "DIRECTOR_CAM_SYNC" | "CONTROLLER_SIMULATED_CROP" | "CONTROLLER_PANASONIC" | "CONTROLLER_CANON" | "CONTROLLER_BIRD_DOG" | "CONTROLLER_SONY_CGI" | "CONTROLLER_SONY_VISCA" | "CONTROLLER_MARSHALL_VISCA" | "CONTROLLER_TELYCAM_VISCA" | "CONTROLLER_Z_CAM_VISCA" | "CONTROLLER_OBSBOT_VISCA" | "CONTROLLER_UNREAL_ENGINE" | "RECORDER" | "AUTO_CUT_AUDIENCE" | "AUTO_CUT_AUDIO" | "AUTO_CUT_PRESENTATION" | "AUTO_CUT_SPEAKER" | "AUTO_CUT_STAGE" | "FRAMER_VMIX" | "POSITIONAL_TRIGGER" | "MUSIC_FOLLOWER";
+        ComponentId: "INPUT_AUDIO" | "INPUT_DECKLINK" | "INPUT_DUMMY" | "INPUT_MJPEG" | "INPUT_NDI" | "INPUT_SENNHEISER_TCCM" | "INPUT_WEBCAM" | "AUDIO_ANALYZER" | "VISUAL_SPEAKER_DETECTOR" | "PERSON_TRACKER" | "HORSE_TRACKER" | "PRESENTATION_ANALYZER" | "DIRECTOR_AUTO_MOVE" | "DIRECTOR_HEAD_TRACKING" | "DIRECTOR_HORSE_TRACKING" | "DIRECTOR_LECTURE" | "DIRECTOR_CAM_SYNC" | "CONTROLLER_SIMULATED_CROP" | "CONTROLLER_PANASONIC" | "CONTROLLER_CANON" | "CONTROLLER_BIRD_DOG" | "CONTROLLER_SONY_CGI" | "CONTROLLER_SONY_VISCA" | "CONTROLLER_MARSHALL_VISCA" | "CONTROLLER_TELYCAM_VISCA" | "CONTROLLER_Z_CAM_VISCA" | "CONTROLLER_OBSBOT_VISCA" | "CONTROLLER_STAGE_SIMULATOR" | "RECORDER" | "AUTO_CUT_AUDIENCE" | "AUTO_CUT_AUDIO" | "AUTO_CUT_PRESENTATION" | "AUTO_CUT_SPEAKER" | "AUTO_CUT_STAGE" | "AUTO_CUT_PLAYOUT" | "FRAMER_VMIX" | "POSITIONAL_TRIGGER" | "MUSIC_FOLLOWER" | "PERSON_DISTRIBUTOR";
         ComponentPatchDto: {
             audioInput?: components["schemas"]["AudioInputComponentSettings"] | null;
             deckLinkInput?: components["schemas"]["DeckLinkInputComponentSettings"] | null;
-            dummyInput?: components["schemas"]["DummyInputComponentSettings"] | null;
+            dummyInput?: components["schemas"]["UnassignedInputComponentSettings"] | null;
             mjpegInput?: components["schemas"]["MJPEGInputComponentSettings"] | null;
             ndiInput?: components["schemas"]["NDIInputComponentSettings"] | null;
             webcamInput?: components["schemas"]["WebcamInputComponentSettings"] | null;
@@ -3324,16 +4903,20 @@ export interface components {
             telycamViscaController?: components["schemas"]["TelycamViscaControllerSettings"] | null;
             zCamViscaController?: components["schemas"]["ZCamViscaControllerSettings"] | null;
             obsbotViscaController?: components["schemas"]["ObsbotViscaControllerSettings"] | null;
-            unrealEngineController?: components["schemas"]["UnrealEngineControllerSettings"] | null;
+            stageSimulatorController?: components["schemas"]["StageSimulatorControllerSettings"] | null;
             recorder?: components["schemas"]["RecorderComponentSettings"] | null;
             audienceAutoCut?: components["schemas"]["AudienceAutoCutComponentSettings"] | null;
             audioAutoCut?: components["schemas"]["AudioAutoCutComponentSettings"] | null;
             presentationAutoCut?: components["schemas"]["PresentationAutoCutComponentSettings"] | null;
             speakerAutoCut?: components["schemas"]["SpeakerAutoCutComponentSettings"] | null;
             stageAutoCut?: components["schemas"]["StageAutoCutComponentSettings"] | null;
+            playoutAutoCut?: components["schemas"]["PlayoutAutoCutComponentSettings"] | null;
             vMixFramer?: components["schemas"]["VMixFramerComponentSettings"] | null;
             positionalTrigger?: components["schemas"]["PositionalTriggerComponentSettings"] | null;
             musicFollower?: components["schemas"]["MusicFollowerSettings"] | null;
+            visualSpeakerDetector?: components["schemas"]["VisualSpeakerDetectorSettings"] | null;
+            personDistributor?: components["schemas"]["PersonDistributorComponentSettings"] | null;
+            sennheiserTccmInput?: components["schemas"]["SennheiserTccmInputComponentSettings"] | null;
         };
         ComponentSettingsPatch: {
             /** @description Discriminator */
@@ -3342,15 +4925,19 @@ export interface components {
         /** @enum {string} */
         ComponentState: "LOADING" | "RUNNING" | "WARN" | "ERROR" | "OFF";
         /** @enum {string} */
+        ConnectionFailure: "UNREACHABLE" | "PROTOCOL" | "AUTHENTICATION" | "CERTIFICATE_CHANGED";
+        /** @enum {string} */
         ConnectionState: "CONNECTING" | "CONNECTED" | "DISCONNECTED";
+        /** @enum {string} */
+        ConnectionState1: "CONNECTING" | "CONNECTED" | "DISCONNECTED";
         /** @enum {string} */
         ConnectionStatus: "CONNECTED" | "DISCONNECTED" | "DISCONNECTED_AUTHENTICATION_FAILED" | "RECONNECT";
         ContinuousAutoFocus: {
             /** Format: double */
-            x?: number;
+            x?: number | null;
             /** Format: double */
-            y?: number;
-            trackMode?: components["schemas"]["ObsbotAutoFocusTrackMode"];
+            y?: number | null;
+            trackMode?: components["schemas"]["AutoFocusTrackMode"] | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -3384,12 +4971,8 @@ export interface components {
             focus?: components["schemas"]["Focus"] | null;
             /** Format: int64 */
             focusUpdateAgeMillis?: number | null;
-        };
-        CoursePoint: {
-            /** Format: double */
-            pan?: number;
-            /** Format: double */
-            tilt?: number;
+            /** @description Whether the PTZ position currently comes from FreeD tracking data. */
+            receivingFreeD?: boolean;
         };
         CreateMusicPieceCommand: {
             name?: string;
@@ -3423,6 +5006,176 @@ export interface components {
             width?: number;
             /** Format: int32 */
             height?: number;
+        };
+        CueAssignmentInput: {
+            /** Format: int64 */
+            deviceId?: number;
+        };
+        CueAutoPlanInput: {
+            visibleDeviceIds?: number[];
+            availability?: components["schemas"]["CueAvailability"][];
+            fingerprint?: string;
+        };
+        CueAutoPlanPreview: {
+            additions?: {
+                [key: string]: number;
+            };
+            plan?: components["schemas"]["CuePlan"];
+            fingerprint?: string;
+            boundedFallback?: boolean;
+        };
+        CueAvailability: {
+            target?: components["schemas"]["CueTarget"];
+            deviceIds?: number[];
+        };
+        CueClearInput: {
+            all?: boolean;
+            targets?: components["schemas"]["CueTarget"][];
+            expectedAssignments?: {
+                [key: string]: number;
+            };
+        };
+        CueClearResult: {
+            /** Format: int32 */
+            deletedCount?: number;
+        };
+        CueConnection: {
+            /** Format: int64 */
+            annotationId?: number;
+            /** Format: int64 */
+            deviceId?: number;
+            /** Format: int64 */
+            pieceId?: number;
+            pieceName?: string;
+        };
+        CueConnections: {
+            /** Format: int64 */
+            projectId?: number;
+            connections?: components["schemas"]["CueConnection"][];
+            groups?: components["schemas"]["CueTransferGroup"][];
+            pendingDeviceImpacts?: components["schemas"]["CuePendingDeviceImpact"][];
+        };
+        CuePendingDeviceImpact: {
+            /** Format: int64 */
+            groupId?: number;
+            /** Format: int64 */
+            deviceId?: number;
+            pieceName?: string;
+            /** Format: int64 */
+            connectionCount?: number;
+        };
+        CuePlan: {
+            /** Format: int64 */
+            projectId?: number;
+            /** Format: int64 */
+            pieceId?: number;
+            assignments?: {
+                [key: string]: number;
+            };
+            coverage?: components["schemas"]["OrchestraCoverage"];
+            problems?: components["schemas"]["CuePlanProblem"][];
+        };
+        CuePlanProblem: {
+            /** Format: int64 */
+            annotationId?: number;
+            /** Format: double */
+            startSeconds?: number;
+            /** Format: int64 */
+            deviceId?: number;
+            targetName?: string;
+            type?: components["schemas"]["CuePlanProblemType"];
+            message?: string;
+        };
+        /** @enum {string} */
+        CuePlanProblemType: "MISSING_PRESET" | "CAMERA_UNAVAILABLE" | "INSUFFICIENT_COVERAGE" | "LATE_PREPARATION";
+        CueTarget: {
+            /** Format: int64 */
+            instrument?: number;
+            /** Format: int64 */
+            instrumentGroup?: number;
+            /** Format: int64 */
+            instrumentShotSize?: number;
+            /** Format: int64 */
+            instrumentGroupShotSize?: number;
+        };
+        CueTransferApply: {
+            /** Format: int64 */
+            pieceId?: number;
+            previewToken?: string;
+        };
+        CueTransferDetail: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int64 */
+            deviceId?: number;
+            deviceName?: string;
+            status?: string;
+            /** Format: double */
+            sourceStart?: number;
+            /** Format: double */
+            sourceEnd?: number;
+            sourceTarget?: string;
+            /** Format: double */
+            destinationStart?: number;
+            /** Format: double */
+            destinationEnd?: number;
+            destinationTarget?: string;
+        };
+        CueTransferDismiss: {
+            ids?: number[];
+            missingOnly?: boolean;
+            previewToken?: string;
+            /** Format: int64 */
+            pieceId?: number;
+        };
+        CueTransferGroup: {
+            /** Format: int64 */
+            id?: number;
+            pieceName?: string;
+            /** Format: int64 */
+            pieceId?: number;
+            /** Format: int32 */
+            connected?: number;
+            /** Format: int32 */
+            awaitingReview?: number;
+            /** Format: int32 */
+            missing?: number;
+            /** Format: int32 */
+            conflicts?: number;
+            /** Format: int32 */
+            pending?: number;
+            candidates?: components["schemas"]["CueVersionCandidate"][];
+        };
+        CueTransferPage: {
+            items?: components["schemas"]["CueTransferDetail"][];
+            /** Format: int32 */
+            total?: number;
+            /** Format: int32 */
+            page?: number;
+            /** Format: int32 */
+            pageSize?: number;
+        };
+        CueTransferResult: {
+            /** Format: int32 */
+            connected?: number;
+            /** Format: int32 */
+            remaining?: number;
+        };
+        CueVersionCandidate: {
+            /** Format: int64 */
+            pieceId?: number;
+            name?: string;
+            exact?: boolean;
+            identityRecovery?: boolean;
+            /** Format: int32 */
+            surviving?: number;
+            /** Format: int32 */
+            changed?: number;
+            /** Format: int32 */
+            missing?: number;
+            /** Format: int32 */
+            conflicts?: number;
+            previewToken?: string;
         };
         /** Format: date */
         Date: string;
@@ -3580,6 +5333,21 @@ export interface components {
                 [key: string]: components["schemas"]["ComponentFeedback"];
             };
         };
+        DeviceDeletionImpact: {
+            /** Format: int64 */
+            projectId?: number;
+            /** Format: int64 */
+            deviceId?: number;
+            deviceName?: string;
+            presets?: components["schemas"]["DeviceDeletionItem"][];
+            cueConnections?: components["schemas"]["CueConnection"][];
+            pendingCueImports?: components["schemas"]["CuePendingDeviceImpact"][];
+        };
+        DeviceDeletionItem: {
+            /** Format: int64 */
+            id?: number;
+            name?: string;
+        };
         DeviceEntity: {
             /** Format: int64 */
             id?: number;
@@ -3612,16 +5380,63 @@ export interface components {
             name?: string | null;
             softwareVersion?: string | null;
         };
-        DummyInputComponentSettings: {
-            descriptor?: components["schemas"]["DummyInputDescriptor"] | null;
-            crop?: components["schemas"]["CropRect"] | null;
+        /** @description A Distributed Camera of a Person Distributor */
+        DistributedCamera: {
+            /** Format: int64 */
+            deviceId?: number;
+            role?: components["schemas"]["CameraRole"];
+            /** Format: int32 */
+            personId?: number | null;
+            /** Format: int32 */
+            personNumber?: number | null;
+            waiting?: boolean;
+            problem?: string | null;
         };
-        DummyInputDescriptor: {
+        /** @description A possible Distributed Camera and why it may not be one */
+        DistributedCameraCandidate: {
+            /** Format: int64 */
+            deviceId?: number;
             name?: string;
+            problem?: string | null;
+        };
+        /** @description A Person a Person Distributor's host sees */
+        DistributedPerson: {
+            /** Format: int32 */
+            personId?: number;
+            /** Format: int32 */
+            number?: number;
+            name?: string | null;
+            deviceIds?: number[];
+        };
+        DynamicStagePreset: {
+            /** Format: int64 */
+            presetId: number;
+            scope: components["schemas"]["AmbientScope"];
+        };
+        EdlFile: {
+            filename?: string;
+            modifiedAt?: components["schemas"]["Instant"];
+            startedAt?: components["schemas"]["Instant"];
+            active?: boolean;
+        };
+        EdlRecordingStatus: {
+            recording?: boolean;
+            filename?: string;
+        };
+        /** @enum {string} */
+        ExportFormat: "EDL" | "FCPXML";
+        /** @enum {string} */
+        ExportFrameRate: "FPS_23_976" | "FPS_24" | "FPS_25" | "FPS_29_97" | "FPS_30" | "FPS_50" | "FPS_59_94" | "FPS_60";
+        ExportSample: {
+            filename?: string;
+            sourceIn?: string;
+            sourceOut?: string;
+            sequenceIn?: string;
+            sequenceOut?: string;
         };
         ExtendedLicenseDetails: {
             details?: components["schemas"]["LicenseDetails"];
-            productVariant?: components["schemas"]["ProductVariant"];
+            productVariant?: components["schemas"]["LicenseTier"];
             licenseOrigin?: components["schemas"]["LicenseOrigin"];
         };
         FaceIdEntity: {
@@ -3648,6 +5463,270 @@ export interface components {
         /** @enum {string} */
         Flag: "DATA_COLLECTION_ENABLED" | "REACTIVATE_COMPONENTS_ON_STARTUP" | "GAIN_CONTROL" | "SHOW_JOYSTICK_IN_QUICK_EDIT";
         Focus: components["schemas"]["ManualFocus"] | components["schemas"]["StaticAutoFocus"] | components["schemas"]["ContinuousAutoFocus"];
+        FocusCapabilities: {
+            manual?: boolean;
+            continuousAuto?: boolean;
+            staticAuto?: boolean;
+            autoFocusPoint?: boolean;
+            trackModes?: boolean;
+            positionReadableDuringAutoFocus?: boolean;
+        };
+        /** @enum {string} */
+        FocusCaptureMode: "POSITION" | "FULL" | "NONE";
+        /** @enum {string} */
+        FocusPresetMode: "POSITION" | "FULL";
+        /** @description How the camera turned towards detail before zooming in. */
+        FovAim: {
+            /** Format: double */
+            offsetX?: number;
+            /** Format: double */
+            offsetY?: number;
+            /** Format: double */
+            centreScore?: number;
+            /** Format: double */
+            chosenScore?: number;
+            reached?: components["schemas"]["FovRawPose"];
+        };
+        /** @description FOV tables computed from the measurements. */
+        FovDerived: {
+            rows?: components["schemas"]["FovDerivedRow"][];
+            /** Format: double */
+            zoomRatio?: number;
+            /** Format: double */
+            wideHorizontalFovFromProbesDegrees?: number | null;
+            /** Format: double */
+            maxProbeDeviationPercent?: number | null;
+            /** Format: double */
+            modelPanRadPerRaw?: number | null;
+            /** Format: double */
+            modelTiltRadPerRaw?: number | null;
+        };
+        /** @description One row of the derived FOV table. */
+        FovDerivedRow: {
+            /** Format: int32 */
+            step?: number;
+            /** Format: int32 */
+            rawZoom?: number;
+            /** Format: double */
+            magnification?: number;
+            /** Format: double */
+            horizontalFovDegrees?: number | null;
+            /** Format: double */
+            verticalFovDegrees?: number | null;
+            /** Format: double */
+            enteredHorizontalFovDegrees?: number | null;
+            /** Format: double */
+            probeHorizontalFovDegrees?: number | null;
+            /** Format: double */
+            modelHorizontalFovDegrees?: number | null;
+        };
+        /** @description One picture looked at while waiting after a move. */
+        FovFrameSample: {
+            /** Format: int64 */
+            millis?: number;
+            /** Format: double */
+            difference?: number | null;
+            /** Format: double */
+            sharpness?: number;
+        };
+        /** @description Everything a FOV measurement saw, raw data first. */
+        FovMeasurementReport: {
+            /** Format: int32 */
+            formatVersion?: number;
+            /** Format: int32 */
+            frameWidth?: number;
+            /** Format: int32 */
+            frameHeight?: number;
+            /** Format: int32 */
+            analysisWidth?: number;
+            /** Format: int32 */
+            analysisHeight?: number;
+            frameSource?: string;
+            /** Format: int32 */
+            wideZoom?: number;
+            /** Format: int32 */
+            teleZoom?: number;
+            zoomUnit?: string;
+            zoomInHex?: boolean;
+            autoFocus?: boolean | null;
+            /** Format: double */
+            enteredWideHorizontalFovDegrees?: number | null;
+            startPose?: components["schemas"]["FovRawPose"];
+            selfCalibration?: components["schemas"]["FovSelfCalibration"] | null;
+            aim?: components["schemas"]["FovAim"] | null;
+            steps?: components["schemas"]["FovZoomStep"][];
+            pairs?: components["schemas"]["FovScalePair"][];
+            panProbes?: components["schemas"]["FovPanProbe"][];
+            revisits?: components["schemas"]["FovRevisit"][];
+            derived?: components["schemas"]["FovDerived"] | null;
+            problems?: string[];
+            warnings?: string[];
+        };
+        /** @description Pan either side of a zoom step, an independent check of the focal length. */
+        FovPanProbe: {
+            /** Format: int32 */
+            step?: number;
+            /** Format: int32 */
+            rawStep?: number;
+            minus?: components["schemas"]["FovRawPose"];
+            centre?: components["schemas"]["FovRawPose"];
+            plus?: components["schemas"]["FovRawPose"];
+            /** Format: double */
+            minusCentreX?: number | null;
+            /** Format: double */
+            minusCentreY?: number | null;
+            /** Format: double */
+            plusCentreX?: number | null;
+            /** Format: double */
+            plusCentreY?: number | null;
+            /** Format: int32 */
+            minusInliers?: number;
+            /** Format: int32 */
+            plusInliers?: number;
+            /** Format: double */
+            focalPx?: number | null;
+            /** Format: double */
+            horizontalFovDegrees?: number | null;
+        };
+        /** @description Waiting for a still and sharp picture after a move. */
+        FovPictureWait: {
+            /** Format: int64 */
+            settledMillis?: number;
+            /** Format: int64 */
+            pictureMillis?: number;
+            still?: boolean;
+            sharp?: boolean;
+            samples?: components["schemas"]["FovFrameSample"][];
+        };
+        /** @description Pan, tilt and zoom in the camera's raw units. */
+        FovRawPose: {
+            /** Format: int32 */
+            pan?: number;
+            /** Format: int32 */
+            tilt?: number;
+            /** Format: int32 */
+            zoom?: number;
+        };
+        /** @description A zoom step driven to again from the tele side. */
+        FovRevisit: {
+            /** Format: int32 */
+            step?: number;
+            reached?: components["schemas"]["FovRawPose"];
+            /** Format: double */
+            magnification?: number | null;
+            /** Format: double */
+            tx?: number;
+            /** Format: double */
+            ty?: number;
+            /** Format: int32 */
+            inliers?: number;
+        };
+        /** @description Scale between two zoom steps. */
+        FovScalePair: {
+            /** Format: int32 */
+            from?: number;
+            /** Format: int32 */
+            to?: number;
+            /** Format: double */
+            magnification?: number;
+            /** Format: double */
+            rotationDegrees?: number;
+            /** Format: double */
+            tx?: number;
+            /** Format: double */
+            ty?: number;
+            /** Format: double */
+            zoomCentreX?: number | null;
+            /** Format: double */
+            zoomCentreY?: number | null;
+            /** Format: double */
+            discRadiusShare?: number;
+            /** Format: int32 */
+            matches?: number;
+            /** Format: int32 */
+            inliers?: number;
+            /** Format: double */
+            rmsPx?: number;
+            /** Format: double */
+            sigmaLog?: number;
+            /** Format: double */
+            residualLog?: number | null;
+            used?: boolean;
+            pointPairs?: number[][];
+        };
+        /** @description Absolute scale from rotations at the wide end. */
+        FovSelfCalibration: {
+            pictures?: components["schemas"]["FovSelfCalibrationPicture"][];
+            stepSearches?: components["schemas"]["FovStepSearch"][];
+            pairs?: components["schemas"]["FovSelfCalibrationPair"][];
+            /** Format: double */
+            focalPx?: number | null;
+            /** Format: double */
+            focalStdErrPx?: number | null;
+            /** Format: double */
+            k1?: number | null;
+            /** Format: double */
+            rmsPx?: number | null;
+            rotationVectors?: number[][];
+            /** Format: double */
+            pinholeHorizontalFovDegrees?: number | null;
+            /** Format: double */
+            edgeHorizontalFovDegrees?: number | null;
+            /** Format: double */
+            pinholeVerticalFovDegrees?: number | null;
+            /** Format: double */
+            panRadPerRaw?: number | null;
+            /** Format: double */
+            tiltRadPerRaw?: number | null;
+            panAxis?: number[];
+            /** Format: int32 */
+            iterations?: number;
+        };
+        /** @description Matched points between two pictures of the wide-end rotations. */
+        FovSelfCalibrationPair: {
+            /** Format: int32 */
+            from?: number;
+            /** Format: int32 */
+            to?: number;
+            /** Format: int32 */
+            matches?: number;
+            /** Format: int32 */
+            inliers?: number;
+            /** Format: double */
+            homographyRmsPx?: number;
+            homography?: number[];
+            pointPairs?: number[][];
+        };
+        /** @description One picture of the wide-end rotations. */
+        FovSelfCalibrationPicture: {
+            /** Format: int32 */
+            index?: number;
+            role?: string;
+            reached?: components["schemas"]["FovRawPose"];
+            /** Format: int32 */
+            features?: number;
+            pictureWait?: components["schemas"]["FovPictureWait"];
+        };
+        /** @description One raw step size tried for the wide-end rotations. */
+        FovStepSearch: {
+            axis?: string;
+            /** Format: int32 */
+            rawStep?: number;
+            reached?: components["schemas"]["FovRawPose"];
+            /** Format: double */
+            shiftShare?: number | null;
+        };
+        /** @description One zoom step. */
+        FovZoomStep: {
+            /** Format: int32 */
+            index?: number;
+            /** Format: int32 */
+            requestedZoom?: number;
+            reached?: components["schemas"]["FovRawPose"];
+            /** Format: int32 */
+            features?: number;
+            pictureWait?: components["schemas"]["FovPictureWait"];
+        };
         FrameCoords: {
             /** Format: double */
             x?: number;
@@ -3665,6 +5744,45 @@ export interface components {
             deviceId?: number;
             enabled?: boolean;
         };
+        /** @description FreeD target that was sent to a camera. */
+        FreeDOutputConfiguration: {
+            /** @description This computer's IP address on the network interface that routes to the camera. */
+            targetAddress?: string;
+            /** Format: int32 */
+            targetPort?: number;
+        };
+        /** @description A device that sent FreeD packets to MiruSuite. */
+        FreeDSender: {
+            address?: string;
+            /** Format: int32 */
+            cameraId?: number;
+            /** Format: int64 */
+            packetCount?: number;
+            /** Format: int64 */
+            lastPacketAgeMillis?: number;
+            /** @description Whether a connected camera controller uses the packets. */
+            assigned?: boolean;
+        };
+        /** @description Application-wide FreeD settings. */
+        FreeDSettings: {
+            /**
+             * Format: int32
+             * @description UDP port on which FreeD data from all cameras is received.
+             * @default 40000
+             */
+            port: number;
+        };
+        /** @description State of the shared FreeD receiver. */
+        FreeDStatus: {
+            /** Format: int32 */
+            port?: number;
+            /** @description Whether the port is open. It is only opened while a FreeD-capable camera is connected. */
+            listening?: boolean;
+            error?: string | null;
+            /** Format: int32 */
+            registeredControllers?: number;
+            senders?: components["schemas"]["FreeDSender"][];
+        };
         GUIUpdate: {
             type?: components["schemas"]["GUIUpdateType"];
             message?: string;
@@ -3672,7 +5790,7 @@ export interface components {
             deviceId?: number;
         };
         /** @enum {string} */
-        GUIUpdateType: "ERROR" | "GAMEPAD_SELECTED_DEVICE_UPDATED" | "ORCHESTRA_SCHEDULER_WARNING" | "ORCHESTRA_SETTINGS_UPDATED" | "QUICK_EDIT_AVAILABILITY_UPDATED" | "DEVICES_UPDATED" | "PERSONS_UPDATED" | "COMPONENTS_UPDATED" | "PANORAMA_UPDATED" | "PROJECT_UPDATED" | "SWITCHER_STATE_UPDATED" | "SWITCHER_CONFIG_UPDATED" | "ACTIVE_PRESET_UPDATED" | "AUTO_CUT_UPDATED" | "AUTO_CUT_SPEAKER_OVERRIDE_UPDATED" | "QUICK_EDIT_PROTECTION_STARTED" | "QUICK_EDIT_PROTECTION_ENDED" | "TOKEN";
+        GUIUpdateType: "INFO" | "ERROR" | "GAMEPAD_SELECTED_DEVICE_UPDATED" | "ORCHESTRA_SCHEDULER_WARNING" | "ORCHESTRA_COVERAGE_UPDATED" | "ORCHESTRA_SETTINGS_UPDATED" | "QUICK_EDIT_AVAILABILITY_UPDATED" | "DEVICES_UPDATED" | "PERSONS_UPDATED" | "COMPONENTS_UPDATED" | "PANORAMA_UPDATED" | "PRESET_DRAFT_UPDATED" | "PROJECT_UPDATED" | "SWITCHER_STATE_UPDATED" | "SWITCHER_CONFIG_UPDATED" | "EDL_RECORDING_UPDATED" | "ACTIVE_PRESET_UPDATED" | "UNREACHABLE_PRESETS_UPDATED" | "AUTO_CUT_UPDATED" | "AUTO_CUT_SPEAKER_OVERRIDE_UPDATED" | "AUTO_CUT_VIDEO_OVERRIDE_UPDATED" | "AUTO_CUT_AMBIENT_MODE_UPDATED" | "QUICK_EDIT_PROTECTION_STARTED" | "QUICK_EDIT_PROTECTION_ENDED" | "LICENSE_UPDATED" | "TOKEN";
         GamepadSelectedDevice: {
             /**
              * Format: int64
@@ -3722,6 +5840,8 @@ export interface components {
             steadyResumeTimeSeconds?: number | null;
             blockedAxes?: components["schemas"]["BlockedAxes"] | null;
             blockMovementWhenLive?: boolean | null;
+            /** Format: double */
+            groupMargin?: number | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -3780,6 +5900,8 @@ export interface components {
             steadyResumeTimeSeconds?: number;
             blockedAxes?: components["schemas"]["BlockedAxes"];
             blockMovementWhenLive?: boolean;
+            /** Format: double */
+            groupMargin?: number;
         };
         /** @description A horse; part of HorseTracker state. */
         Horse: {
@@ -3793,7 +5915,7 @@ export interface components {
         /** @description Optional open course used by horse tracking */
         HorseCourseSettings: {
             enabled?: boolean;
-            points?: components["schemas"]["CoursePoint"][];
+            points?: components["schemas"]["PTPoint"][];
             /** Format: double */
             adherence?: number;
         };
@@ -3966,6 +6088,25 @@ export interface components {
             type: "LECTURE_DIRECTOR";
         };
         /** @enum {string} */
+        LatencySource: "DEFAULT" | "SAVED" | "MEASURED";
+        /** @description One part of a Camera's Camera Latency as it is used now. */
+        LatencyValue: {
+            /**
+             * Format: double
+             * @description The latency in seconds.
+             */
+            seconds?: number;
+            /** @description DEFAULT until measured or loaded, SAVED when loaded for the Registered Camera or kept from an earlier connection, MEASURED once measured in this connection. */
+            source?: components["schemas"]["LatencySource"];
+            /** @description When it was last measured; absent for the default. */
+            measuredAt?: ((string | components["schemas"]["Instant"] | null) | null) | components["schemas"]["Instant"] | null;
+            /**
+             * Format: double
+             * @description How clearly the last measurement showed it, from 0 to 1; absent for the default.
+             */
+            confidence?: number | null;
+        };
+        /** @enum {string} */
         LaunchMode: "NORMAL" | "RUN" | "DEVELOPMENT" | "TEST";
         LectureDirectorComponentSettings: {
             blackboardPresetIds?: number[];
@@ -4038,12 +6179,17 @@ export interface components {
         /** @enum {string} */
         LicenseOrigin: "STRIPE" | "LIFETIME" | "RESELLER" | "MANUAL";
         /** @enum {string} */
+        LicenseTier: "NONE" | "SINGLE_TRACKING" | "SINGLE_TRACKING_AUTOCUT_TRIAL" | "TRACKING" | "TRACKING_AUTOCUT_TRIAL" | "AUTOCUT" | "AUTOCUT_PRO" | "EDUCATION" | "TEST";
+        /** @enum {string} */
         LicenseVariant: "SINGLE_TRACKING" | "TRACKING" | "AUTOCUT" | "AUTOCUT_PRO" | "EDUCATION";
+        LicenseWarning: {
+            message?: string;
+        };
         /** Format: date-time */
         LocalDateTime: string;
         MDNSDevice: {
             type?: string;
-        } & (components["schemas"]["RawMjpegDevice"] | components["schemas"]["CanonPtzDevice"]);
+        } & (components["schemas"]["RawMjpegDevice"] | components["schemas"]["CanonPtzDevice"] | components["schemas"]["SennheiserTccmDevice"]);
         /** @enum {string} */
         MENumber: "P_P" | "ME1" | "ME2" | "ME3" | "ME4" | "ME5" | "ME6" | "ME7" | "ME8";
         MJPEGInputComponentSettings: {
@@ -4074,9 +6220,71 @@ export interface components {
             /** Format: double */
             returnToHomeSpeed?: number;
         };
-        Message: {
-            t?: string;
-        } & components["schemas"]["VideoFrameMessage"];
+        McpSession: {
+            clientName?: string;
+            clientVersion?: string;
+            transport?: string;
+            status?: string;
+        };
+        McpSettings: {
+            enabled?: boolean;
+            readOnly?: boolean;
+            refreshDocumentation?: boolean;
+            tokenConfigured?: boolean;
+            orchestraTools?: boolean;
+            directTools?: boolean;
+        };
+        McpStatus: {
+            /** Format: int32 */
+            sessions?: number;
+            documentation?: {
+                [key: string]: unknown;
+            };
+            sessionDetails?: components["schemas"]["McpSession"][];
+        };
+        McpToken: {
+            token?: string;
+        };
+        MicrophoneActivity: {
+            /**
+             * Format: int64
+             * @description Stable device ID to match a configured Microphone.
+             */
+            deviceId: number;
+            /** @description Current device name for display. */
+            deviceName: string;
+            /** @description Whether the Microphone currently detects speech. */
+            speaking: boolean;
+            /** @description Whether this is the effective Dominant Speaker, including overrides. */
+            dominant: boolean;
+            /** @description UTC time when speaking last changed, or when this enabled role began tracking. Renaming the device or changing the Dominant Speaker does not reset this time. */
+            since: components["schemas"]["Instant"];
+        };
+        MicrophoneDeviceState: {
+            state?: string | null;
+            warnings?: string[];
+        };
+        MicrophoneFirmware: {
+            deviceVersion?: string | null;
+            networkAudioVersion?: string | null;
+            updating?: boolean | null;
+        };
+        MicrophoneIdentity: {
+            vendor?: string | null;
+            product?: string | null;
+            serial?: string | null;
+            hardwareRevision?: string | null;
+            name?: string | null;
+            location?: string | null;
+            position?: string | null;
+        };
+        MicrophoneMounting: {
+            installationType?: string | null;
+            /** Format: int32 */
+            beamOffset?: number | null;
+        };
+        /** @enum {string} */
+        MicrophonePriority: "LOW" | "NORMAL" | "HIGH";
         MinMaxSlidingWindow: {
             maxDeque?: number[];
             minDeque?: number[];
@@ -4157,7 +6365,7 @@ export interface components {
         MusicApiError: {
             message?: string;
         };
-        MusicFollowerInstrumentTarget: {
+        MusicFollowerCue: {
             /** Format: int64 */
             annotationId?: number;
             /** Format: int64 */
@@ -4214,6 +6422,7 @@ export interface components {
             /** Format: int32 */
             upcomingLookaheadSeconds?: number;
             eventHaltingEnabled?: boolean;
+            lostRecoveryEnabled?: boolean;
         };
         MusicFollowerSkipEvent: {
             sourceInterval?: components["schemas"]["PieceSkipInterval"];
@@ -4259,8 +6468,8 @@ export interface components {
             averageSpeedRatio?: number;
             /** Format: int32 */
             upcomingLookaheadSeconds?: number;
-            activeInstruments?: components["schemas"]["MusicFollowerInstrumentTarget"][];
-            upcomingInstruments?: components["schemas"]["MusicFollowerInstrumentTarget"][];
+            activeInstruments?: components["schemas"]["MusicFollowerCue"][];
+            upcomingInstruments?: components["schemas"]["MusicFollowerCue"][];
             labels?: components["schemas"]["MusicFollowerLabel"][];
             haltReason?: string;
             skipEvent?: components["schemas"]["MusicFollowerSkipEvent"];
@@ -4278,7 +6487,7 @@ export interface components {
             target: "musicFollower";
         };
         /** @enum {string} */
-        MusicFollowerStatus: "DISABLED" | "PAUSED" | "WAITING_FOR_SELECTION" | "WAITING_FOR_ANALYSIS" | "TRACKING" | "HALTED" | "ENDED" | "ERROR";
+        MusicFollowerStatus: "DISABLED" | "PAUSED" | "WAITING_FOR_SELECTION" | "WAITING_FOR_ANALYSIS" | "TRACKING" | "HALTED" | "LOST" | "ENDED" | "ERROR";
         MusicPiece: {
             /** Format: int64 */
             id?: number;
@@ -4298,9 +6507,39 @@ export interface components {
             cacheVersion?: string;
             retryEligible?: boolean;
             skipRegions?: components["schemas"]["MusicSkipRegion"][];
+            /** Format: int64 */
+            skipRegionRevision?: number;
+            scoreFilename?: string;
         };
         /** @enum {string} */
         MusicPieceAnalysisStatus: "PENDING" | "PROCESSING" | "READY" | "FAILED";
+        MusicScore: {
+            filename?: string;
+            /** Format: int64 */
+            sizeBytes?: number;
+            sha256?: string;
+            /** Format: int32 */
+            pageCount?: number;
+            /** Format: int64 */
+            revision?: number;
+            markers?: components["schemas"]["MusicScoreMarker"][];
+        };
+        MusicScoreMarker: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: double */
+            timeSeconds?: number;
+            /** Format: int32 */
+            pageNumber?: number;
+        };
+        MusicScoreMarkerInput: {
+            /** Format: double */
+            timeSeconds?: number;
+            /** Format: int32 */
+            pageNumber?: number;
+            /** Format: int64 */
+            revision?: number;
+        };
         MusicSkipRegion: {
             /** Format: double */
             startSeconds?: number;
@@ -4323,6 +6562,7 @@ export interface components {
             instrumentName?: string;
             shotSizeName?: string;
             groupShotSize?: boolean;
+            annotationIdentity?: components["schemas"]["UUID"];
         };
         MusicTransferArchive: {
             /** Format: int32 */
@@ -4339,6 +6579,14 @@ export interface components {
             id?: number;
             name?: string;
             parentName?: string;
+        };
+        MusicTransferIdentityAlias: {
+            pieceIdentity?: components["schemas"]["UUID"];
+            fingerprint?: string;
+            exact?: boolean;
+            annotationIdentities?: {
+                [key: string]: string;
+            };
         };
         MusicTransferMapping: {
             references?: {
@@ -4368,6 +6616,11 @@ export interface components {
             created?: components["schemas"]["LocalDateTime"];
             updated?: components["schemas"]["LocalDateTime"];
             annotations?: components["schemas"]["MusicTransferAnnotation"][];
+            skipRegionOverrides?: components["schemas"]["MusicSkipRegion"][];
+            pieceIdentity?: components["schemas"]["UUID"];
+            fingerprint?: string;
+            identityAliases?: components["schemas"]["MusicTransferIdentityAlias"][];
+            score?: components["schemas"]["MusicScore"];
         };
         MusicTransferPreview: {
             type?: string;
@@ -4399,6 +6652,12 @@ export interface components {
             failedItems?: string[];
             warnings?: string[];
         };
+        NDIDiscoveryDto: {
+            descriptor?: components["schemas"]["NDIInputDescriptor"];
+            address?: string | null;
+            product?: components["schemas"]["NDIProductInfo"];
+            described?: boolean;
+        };
         NDIInputComponentSettings: {
             descriptor?: components["schemas"]["NDIInputDescriptor"] | null;
             crop?: components["schemas"]["CropRect"] | null;
@@ -4408,6 +6667,13 @@ export interface components {
             name?: string;
             webControl?: string | null;
             metadata?: string | null;
+        };
+        NDIProductInfo: {
+            manufacturer?: string | null;
+            model?: string | null;
+            firmwareVersion?: string | null;
+            ndiType?: string | null;
+            ptz?: boolean | null;
         };
         Name: {
             name?: string;
@@ -4451,8 +6717,6 @@ export interface components {
         };
         /** @enum {string} */
         OCRLanguage: "DEU" | "ENG" | "FRA" | "SPA";
-        /** @enum {string} */
-        ObsbotAutoFocusTrackMode: "GLOBAL" | "FACE" | "FOREGROUND";
         ObsbotViscaControllerSettings: {
             host?: string;
             home?: components["schemas"]["PTZPosition"] | null;
@@ -4461,6 +6725,7 @@ export interface components {
             isUpsideDown?: boolean;
             /** Format: double */
             returnToHomeSpeed?: number;
+            freeDOutputConfigured?: boolean;
         };
         OnnxConfiguration: {
             /** Format: int32 */
@@ -4478,6 +6743,69 @@ export interface components {
             cudaAllowed?: boolean;
             usedProvider?: components["schemas"]["OnnxProvider"];
         };
+        OrchestraCoverage: {
+            /** Format: int64 */
+            projectId?: number;
+            /** Format: int64 */
+            deviceId?: number;
+            /** Format: int64 */
+            selectedPieceId?: number;
+            /** Format: int64 */
+            selectedSetlistId?: number;
+            scopeName?: string;
+            /** Format: int32 */
+            requiredCameraCount?: number;
+            /** Format: int32 */
+            preparationLeadSeconds?: number;
+            pieces?: components["schemas"]["OrchestraCoveragePiece"][];
+        };
+        OrchestraCoverageCue: {
+            /** Format: int64 */
+            annotationId?: number;
+            /** Format: int64 */
+            instrument?: number;
+            /** Format: int64 */
+            instrumentGroup?: number;
+            /** Format: int64 */
+            shotSize?: number;
+            targetName?: string;
+            shotSizeName?: string;
+            /** Format: double */
+            startSeconds?: number;
+            /** Format: double */
+            endSeconds?: number;
+            /** Format: double */
+            preparationDeadlineSeconds?: number;
+            /** Format: double */
+            cueStartReferenceSeconds?: number;
+            /** Format: int32 */
+            requiredCameraCount?: number;
+            /** Format: int32 */
+            readyAtPreparation?: number;
+            /** Format: int32 */
+            readyAtStart?: number;
+            /** Format: int32 */
+            scheduledCameraCount?: number;
+            predictedReadySeconds?: number[];
+            missingDuringCue?: boolean;
+            insufficientDuringCue?: boolean;
+            latePreparation?: boolean;
+            reason?: string;
+            assignments?: components["schemas"]["CameraScheduleAssignment"][];
+        };
+        OrchestraCoveragePiece: {
+            /** Format: int64 */
+            pieceId?: number;
+            pieceName?: string;
+            /** Format: int64 */
+            setlistEntryId?: number;
+            /** Format: int32 */
+            entryPosition?: number;
+            available?: boolean;
+            error?: string;
+            boundedFallback?: boolean;
+            cues?: components["schemas"]["OrchestraCoverageCue"][];
+        };
         /** @description Globally persisted Orchestra touch settings. */
         OrchestraSettings: {
             movePreviewCameras?: boolean;
@@ -4493,6 +6821,7 @@ export interface components {
             /** Format: int32 */
             cameraPreparationLeadSeconds?: number;
             disabledDeviceIds?: number[];
+            focusCaptureMode?: components["schemas"]["FocusCaptureMode"];
         };
         OriginalMp3Metadata: {
             filename?: string;
@@ -4509,6 +6838,17 @@ export interface components {
         };
         /** @enum {string} */
         OrtProvider: "CPU" | "CUDA" | "DNNL" | "OPEN_VINO" | "VITIS_AI" | "TENSOR_RT" | "NNAPI" | "RK_NPU" | "DIRECT_ML" | "MI_GRAPH_X" | "ACL" | "ARM_NN" | "ROCM" | "CORE_ML" | "XNNPACK" | "AZURE";
+        /** @description Whether a Microphone's Speaker talks louder than the Dominant Speaker but loses to a higher Microphone Priority. */
+        OutrankedSpeakerState: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            target: "outrankedSpeaker";
+            /** Format: int64 */
+            deviceId?: number;
+            outranked?: boolean;
+        };
         /** @description Patch for PersonTrackerComponentSettings */
         PERSON_TRACK: {
             enabled?: boolean | null;
@@ -4518,11 +6858,18 @@ export interface components {
             reIdEnabled?: boolean | null;
             faceIdEnabled?: boolean | null;
             detectionLimits?: components["schemas"]["BorderLimits"] | null;
+            targetSelection?: components["schemas"]["TargetSelectionSettings"] | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
             type: "PERSON_TRACK";
+        };
+        PTPoint: {
+            /** Format: double */
+            pan?: number;
+            /** Format: double */
+            tilt?: number;
         };
         /** @description A network PTZ camera previously used by the system. */
         PTZCameraReference: {
@@ -4540,7 +6887,7 @@ export interface components {
             active?: boolean;
         };
         /** @enum {string} */
-        PTZDimension: "PAN" | "TILT" | "ZOOM" | "PRESET_FAST_PAN" | "PRESET_SLOW_PAN";
+        PTZDimension: "PAN" | "TILT" | "ZOOM" | "PRESET_FAST_PAN" | "PRESET_SLOW_PAN" | "FOV";
         PTZPosition: {
             /** Format: double */
             pan?: number;
@@ -4569,6 +6916,18 @@ export interface components {
             focus?: components["schemas"]["Focus"] | null;
             /** Format: int64 */
             focusUpdateAgeMillis?: number | null;
+            /** @description Whether the PTZ position currently comes from FreeD tracking data. */
+            receivingFreeD?: boolean;
+        };
+        PTZone: {
+            /** Format: double */
+            panMin?: number;
+            /** Format: double */
+            tiltMin?: number;
+            /** Format: double */
+            panMax?: number;
+            /** Format: double */
+            tiltMax?: number;
         };
         PanasonicControllerSettings: {
             host?: string;
@@ -4583,15 +6942,31 @@ export interface components {
         PanasonicPTZCommandEndpoint: "PTZ" | "CAM";
         /** @enum {string} */
         PanicBehaviorType: "RETURN_TO_HOME" | "SLOWLY_STOP_AND_ZOOM_OUT" | "DO_NOTHING";
+        PanoramaCoordinates: {
+            /** Format: int32 */
+            width?: number;
+            /** Format: int32 */
+            height?: number;
+            /** Format: double */
+            longitudeMin?: number;
+            /** Format: double */
+            longitudeSpan?: number;
+            /** Format: double */
+            latitudeMax?: number;
+            /** Format: double */
+            latitudeSpan?: number;
+        };
         /** @enum {string} */
         PanoramaCoverage: "SMALL" | "MEDIUM" | "LARGE" | "FULL";
         /** @enum {string} */
         PanoramaFov: "ACCURATE" | "BALANCED" | "FAST";
         PanoramaImage: {
+            id?: string;
             filename?: string;
             capturedAt?: components["schemas"]["Instant"];
             /** Format: int64 */
             sizeBytes?: number;
+            hasCoordinates?: boolean;
         };
         /** @description Status of a panorama capture job */
         PanoramaJob: {
@@ -4650,6 +7025,18 @@ export interface components {
             currentJob?: components["schemas"]["PanoramaJob"];
             latestImage?: components["schemas"]["PanoramaImage"];
         };
+        /** @description A Redistribution that waits for the operator to confirm it */
+        PendingRedistribution: {
+            /** Format: int64 */
+            deviceId?: number;
+            cameraName?: string;
+            /** Format: int32 */
+            personId?: number;
+            /** Format: int32 */
+            personNumber?: number;
+            personName?: string | null;
+            kind?: components["schemas"]["RedistributionKind"];
+        };
         /** @description A person; part of PersonTracker state. */
         Person: {
             /** Format: int32 */
@@ -4659,6 +7046,8 @@ export interface components {
             face?: components["schemas"]["TrackingBoundingBox"];
             trackingPoint?: components["schemas"]["TrackingPoint"];
             target?: boolean;
+            /** @description True for a Companion: kept in the picture together with the Tracking Target */
+            companion?: boolean;
             headDirection?: components["schemas"]["HeadDirection"];
             /** Format: int64 */
             faceId?: number;
@@ -4667,6 +7056,8 @@ export interface components {
             ptzPosition?: components["schemas"]["SlidingPTZPosition"] | null;
             /** Format: int32 */
             identityId?: number;
+            /** @description True while the Person is Coasting: not detected, but kept on its predicted position */
+            coasting?: boolean;
         };
         /** @description A confirmed person with the latest matched pose geometry. */
         PersonDetection: {
@@ -4682,6 +7073,24 @@ export interface components {
             head?: components["schemas"]["DetectionBoundingBox"];
             face?: components["schemas"]["DetectionBoundingBox"];
         };
+        PersonDistributorComponentSettings: {
+            distributedDeviceIds?: number[];
+            doubleCover?: boolean;
+            redistributionBehavior?: components["schemas"]["RedistributionBehavior"] | null;
+        };
+        /** @description What a Person Distributor does with its Distributed Cameras */
+        PersonDistributorState: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            target: "personDistributor";
+            /** Format: int64 */
+            deviceId?: number;
+            persons?: components["schemas"]["DistributedPerson"][];
+            cameras?: components["schemas"]["DistributedCamera"][];
+            pending?: components["schemas"]["PendingRedistribution"][];
+        };
         PersonTrackerComponentSettings: {
             trackingMode?: components["schemas"]["TrackingMode"];
             /** Format: int32 */
@@ -4689,6 +7098,7 @@ export interface components {
             reIdEnabled?: boolean;
             faceIdEnabled?: boolean;
             detectionLimits?: components["schemas"]["BorderLimits"];
+            targetSelection?: components["schemas"]["TargetSelectionSettings"];
         };
         /** @description Person tracker state updated after a new prediction. */
         PersonTrackerState: {
@@ -4704,6 +7114,8 @@ export interface components {
             /** Format: int32 */
             frameHeight?: number;
             persons?: components["schemas"]["Person"][];
+            /** @description True while the Tracking Target has Companions, even if they are lost at the moment */
+            groupFraming?: boolean;
         };
         PiPConfig: {
             /** Format: int32 */
@@ -4720,6 +7132,27 @@ export interface components {
             startSeconds?: number;
             /** Format: double */
             endSeconds?: number;
+        };
+        PlayoutAutoCutComponentSettings: {
+            /** Format: double */
+            thresholdDecibels?: number;
+            /** Format: int64 */
+            attackMillis?: number;
+            /** Format: int64 */
+            releaseMillis?: number;
+        };
+        PlayoutChannelActivity: {
+            /**
+             * Format: int64
+             * @description Stable device ID to match a configured Playout Channel.
+             */
+            deviceId: number;
+            /** @description Current device name for display. */
+            deviceName: string;
+            /** @description Whether the playout audio gate is open, after its attack and release. */
+            playing: boolean;
+            /** @description UTC time when playing last changed, or when this enabled role began tracking. Renaming the device does not reset this time. */
+            since: components["schemas"]["Instant"];
         };
         Point: {
             /** Format: double */
@@ -4761,11 +7194,57 @@ export interface components {
         };
         PresentationAutoCutComponentSettings: {
             programTimeOverride?: components["schemas"]["ProgramTimeOverride"] | null;
+            /**
+             * Format: int32
+             * @description Return to slides at the next routine rotation after this many seconds without slides; 0 disables reminders
+             * @default 60
+             */
+            returnToSlidesAfterSeconds: number;
+            /**
+             * @description Show the presentation fullscreen during sustained motion
+             * @default false
+             */
+            fullscreenDuringVideo: boolean;
+        };
+        PresentationVideoOverride: {
+            /** @description Whether the operator forces video mode. It only applies while available and is suspended otherwise. */
+            override: boolean;
+            /** @description Whether video mode can be forced: the source is the one AutoCut uses, has a switcher input and its video is being analyzed. */
+            available: boolean;
         };
         PresetCommand: {
             /** @description Discriminator */
             type?: string;
-        } & (components["schemas"]["MoveCameraToPositionPresetCommand"] | components["schemas"]["SetCameraGainPresetCommand"] | components["schemas"]["ChangeComponentSettingsCommand"]);
+        } & (components["schemas"]["MoveCameraToPositionPresetCommand"] | components["schemas"]["SetCameraGainPresetCommand"] | components["schemas"]["SetCameraFocusPresetCommand"] | components["schemas"]["ChangeComponentSettingsCommand"]);
+        PresetDraft: {
+            id?: string;
+            /** Format: int64 */
+            revision?: number;
+            /** Format: int64 */
+            deviceId?: number;
+            name?: string;
+            command?: components["schemas"]["MoveCameraToPositionPresetCommand"];
+            previewBase64?: string;
+        };
+        PresetDraftCreate: {
+            name?: string;
+            command?: components["schemas"]["MoveCameraToPositionPresetCommand"];
+            previewBase64?: string;
+        };
+        PresetDraftFinalize: {
+            /** Format: int64 */
+            revision?: number;
+            metadata?: {
+                [key: string]: string;
+            };
+        };
+        PresetDraftPatch: {
+            /** Format: int64 */
+            revision?: number;
+            name?: string;
+            command?: components["schemas"]["MoveCameraToPositionPresetCommand"];
+            previewBase64?: string;
+        };
         PresetEntity: {
             /** Format: int64 */
             id?: number;
@@ -4792,13 +7271,34 @@ export interface components {
                 [key: string]: string;
             };
         };
-        /** @enum {string} */
-        ProductVariant: "NONE" | "SINGLE_TRACKING" | "SINGLE_TRACKING_AUTOCUT_TRIAL" | "TRACKING" | "TRACKING_AUTOCUT_TRIAL" | "AUTOCUT" | "AUTOCUT_PRO" | "EDUCATION" | "TEST";
+        PreviewPreconditionError: {
+            code?: string;
+            message?: string;
+        };
+        /**
+         * @description Resolution tier of a live preview
+         * @enum {string}
+         */
+        PreviewSize: "LARGE" | "SMALL";
         ProgramTimeOverride: {
             /** Format: int32 */
             minProgramTimeSeconds?: number;
             /** Format: int32 */
             maxProgramTimeSeconds?: number;
+        };
+        ProjectCueAssignment: {
+            pieceIdentity?: components["schemas"]["UUID"];
+            fingerprint?: string;
+            audioHash?: string;
+            pieceName?: string;
+            annotationIdentity?: components["schemas"]["UUID"];
+            /** Format: int64 */
+            deviceId?: number;
+            /** Format: double */
+            startSeconds?: number;
+            /** Format: double */
+            endSeconds?: number;
+            target?: string;
         };
         ProjectEntity: {
             /** Format: int64 */
@@ -4810,6 +7310,7 @@ export interface components {
             presets?: components["schemas"]["PresetEntity"][];
             autoCut?: components["schemas"]["AutoCutDBO"];
             switcherType?: components["schemas"]["SwitcherType"];
+            syncRecordingStateWithSwitcher?: boolean;
         };
         ProjectLoadFailure: {
             deviceName?: string;
@@ -4834,6 +7335,7 @@ export interface components {
         };
         ProjectPatch: {
             name?: string;
+            syncRecordingStateWithSwitcher?: boolean;
         };
         ProjectSummary: {
             /** Format: int64 */
@@ -4852,6 +7354,9 @@ export interface components {
             presets?: components["schemas"]["ProjectTransferPreset"][];
             autoCut?: components["schemas"]["AutoCutDBO"];
             switcher?: components["schemas"]["SwitcherConfig"];
+            syncRecordingStateWithSwitcher?: boolean;
+            cueAssignments?: components["schemas"]["ProjectCueAssignment"][];
+            stageMap?: components["schemas"]["StageMapTransfer"];
         };
         ProjectTransferDevice: {
             /** Format: int64 */
@@ -4897,6 +7402,85 @@ export interface components {
         RecorderComponentSettings: {
             fileName?: string;
         };
+        RecordingDetails: {
+            startedAt?: components["schemas"]["Instant"];
+            timezone?: string;
+            utcOffset?: string;
+            snapshotAt?: components["schemas"]["Instant"];
+            active?: boolean;
+            includesAutoCut?: boolean;
+            /** Format: double */
+            durationSeconds?: number;
+            sources?: components["schemas"]["RecordingSource"][];
+        };
+        RecordingExportPreview: {
+            downloadToken?: string;
+            filename?: string;
+            contentType?: string;
+            expiresAt?: components["schemas"]["Instant"];
+            snapshotAt?: components["schemas"]["Instant"];
+            active?: boolean;
+            /** Format: double */
+            sourceOffsetSeconds?: number;
+            /** Format: int32 */
+            removedShots?: number;
+            /** Format: double */
+            trimmedSeconds?: number;
+            /** Format: int32 */
+            subframeShots?: number;
+            /** Format: int32 */
+            retainedShots?: number;
+            /** Format: double */
+            durationSeconds?: number;
+            sequenceStart?: string;
+            samples?: components["schemas"]["ExportSample"][];
+        };
+        RecordingExportRequest: {
+            format?: components["schemas"]["ExportFormat"];
+            sourceStartedAt?: components["schemas"]["Instant"];
+            frameRate?: components["schemas"]["ExportFrameRate"];
+            sequenceTimecode?: components["schemas"]["SequenceTimecodeMode"];
+            filenames?: {
+                [key: string]: string;
+            };
+            /** Format: int32 */
+            timelineWidth?: number;
+            /** Format: int32 */
+            timelineHeight?: number;
+            /**
+             * Format: double
+             * @description Seconds to move eligible cuts earlier in the export.
+             */
+            dominanceDelaySeconds?: number;
+            /** @description Skip stage shots inserted when a speaker went stale if another speaker was ready at unlock. */
+            smartReEdit?: boolean;
+        };
+        RecordingSource: {
+            id?: string;
+            name?: string;
+        };
+        /** @enum {string} */
+        RedistributionBehavior: "ALWAYS" | "NOT_ON_PROGRAM" | "NOT_ON_PROGRAM_OR_PREVIEW" | "ASK";
+        /** @description A Redistribution Behavior the License Tier offers */
+        RedistributionBehaviorOption: {
+            behavior?: components["schemas"]["RedistributionBehavior"];
+            isDefault?: boolean;
+        };
+        /** @description Names a pending Redistribution to confirm or dismiss */
+        RedistributionDecision: {
+            /** Format: int64 */
+            cameraDeviceId?: number;
+            /** Format: int32 */
+            personId?: number;
+        };
+        /** @enum {string} */
+        RedistributionKind: "NEW_PERSON" | "SWITCH" | "DOUBLE_COVER" | "SWAP_CORRECTION" | "REAIM";
+        ReplaceMusicSkipRegions: {
+            sourceSha256: string;
+            /** Format: int64 */
+            expectedRevision: number;
+            regions: components["schemas"]["MusicSkipRegion"][];
+        };
         /** @description General response to a REST request with a success value and message. */
         Response: {
             success?: boolean;
@@ -4920,6 +7504,40 @@ export interface components {
             port?: number;
             model?: components["schemas"]["RossTalkModel"];
             me?: components["schemas"]["MENumber"];
+        };
+        /** @description Sennheiser TeamConnect Ceiling M found via mDNS service. */
+        SennheiserTccmDevice: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "sennheiserTccm";
+            ip?: string;
+            name?: string;
+        };
+        SennheiserTccmInputComponentSettings: {
+            host?: string;
+            /** Format: int32 */
+            port?: number;
+            password?: string;
+            certificateFingerprint?: string | null;
+            beamAudio?: components["schemas"]["AudioChannelSelection"] | null;
+            referenceAudio?: components["schemas"]["AudioChannelSelection"] | null;
+        };
+        /** @enum {string} */
+        SequenceTimecodeMode: "COMPUTER_TIME" | "ZERO_BASED";
+        SetCameraFocusPresetCommand: {
+            /** Format: int64 */
+            deviceId?: number;
+            mode?: components["schemas"]["FocusPresetMode"] | null;
+            /** Format: double */
+            position?: number | null;
+            settings?: components["schemas"]["Focus"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "CAMFOCUS";
         };
         SetCameraGainPresetCommand: {
             /** Format: int64 */
@@ -4994,6 +7612,8 @@ export interface components {
             liveShots?: components["schemas"]["ShotDescriptor"][];
             intervals?: components["schemas"]["ShotInterval"][];
         };
+        /** @enum {string} */
+        ShotType: "STAGE" | "SPEAKER" | "PIP" | "PRESENTATION" | "AUDIENCE";
         SimulatedCropControllerSettings: {
             home?: components["schemas"]["PTZPosition"] | null;
         };
@@ -5013,6 +7633,40 @@ export interface components {
             minTilt?: number;
             /** Format: double */
             maxTilt?: number;
+        };
+        /** @description Message a client sends over the WebSocket */
+        SocketClientMessage: {
+            type: components["schemas"]["SocketClientMessageType"];
+            /** Format: int64 */
+            deviceId?: number | null;
+            size?: components["schemas"]["PreviewSize"] | null;
+            stream?: components["schemas"]["SocketEventStream"] | null;
+        };
+        /**
+         * @description Type of a message a client sends over the WebSocket
+         * @enum {string}
+         */
+        SocketClientMessageType: "SUBSCRIBE" | "UNSUBSCRIBE" | "ACK" | "PING" | "OPEN_STREAM" | "CLOSE_STREAM";
+        /**
+         * @description Event stream available over the WebSocket
+         * @enum {string}
+         */
+        SocketEventStream: "GUI" | "STATE";
+        /** @description Text message the server sends over the WebSocket */
+        SocketServerMessage: {
+            type: components["schemas"]["SocketServerMessageType"];
+            stream?: components["schemas"]["SocketEventStream"] | null;
+            guiUpdate?: components["schemas"]["GUIUpdate"] | null;
+            state?: components["schemas"]["State"] | null;
+        };
+        /**
+         * @description Type of a text message the server sends over the WebSocket
+         * @enum {string}
+         */
+        SocketServerMessageType: "PONG" | "STREAM_OPENED" | "GUI_UPDATE" | "STATE";
+        /** @description Single-use admission ticket for the GUI WebSocket */
+        SocketTicket: {
+            ticket: string;
         };
         SonyCGIControllerSettings: {
             host?: string;
@@ -5036,22 +7690,237 @@ export interface components {
         };
         SpeakerAutoCutComponentSettings: {
             pipInput?: string;
-            stagePresetIds?: number[];
+            stagePresets?: components["schemas"]["DynamicStagePreset"][];
             programTimeOverride?: components["schemas"]["ProgramTimeOverride"] | null;
             pipProgramTimeOverride?: components["schemas"]["ProgramTimeOverride"] | null;
         };
+        /** @description Steady speed derived from one calibration curve */
+        SpeedFit: {
+            /** Format: int32 */
+            rawSpeed?: number;
+            /** Format: double */
+            unitsPerSecond?: number;
+            /** Format: double */
+            r2?: number;
+            /** Format: int64 */
+            startDelayMillis?: number;
+            /** Format: int32 */
+            samples?: number;
+            /** Format: int32 */
+            travel?: number;
+        };
         StageAutoCutComponentSettings: {
             programTimeOverride?: components["schemas"]["ProgramTimeOverride"] | null;
+            ambientScope?: components["schemas"]["AmbientScope"];
         };
-        State: components["schemas"]["ControllerState"] | components["schemas"]["PersonTrackerState"] | components["schemas"]["HorseTrackerState"] | components["schemas"]["BorderBrakeState"] | components["schemas"]["AudioLevelState"] | components["schemas"]["AudioLabelEvent"] | components["schemas"]["VideoCutState"] | components["schemas"]["AutoCutEvent"] | components["schemas"]["AutoCutState"] | components["schemas"]["AutoCutShotState"] | components["schemas"]["SteadyModeState"] | components["schemas"]["FramingStableState"] | components["schemas"]["AdaptiveShotSize"] | components["schemas"]["TestUsageState"] | components["schemas"]["CropFrame"] | components["schemas"]["PositionalTriggerState"] | components["schemas"]["HorseTrackingDirectorState"] | components["schemas"]["MusicFollowerStateDto"];
+        /** @description The saved Stage Map of a Project. */
+        StageMap: {
+            createdAt?: components["schemas"]["Instant"];
+            /** Format: int32 */
+            sampleCount?: number;
+            usable?: boolean;
+            cameras?: components["schemas"]["StageMapCamera"][];
+            model?: components["schemas"]["StageMapModel"] | null;
+        };
+        /** @description A Camera covered by a saved Stage Map. */
+        StageMapCamera: {
+            /** Format: int64 */
+            deviceId?: number;
+            name?: string;
+            controllerType?: string | null;
+            modelName?: string | null;
+            /** Format: int64 */
+            registeredCameraId?: number | null;
+            invalidReason?: components["schemas"]["StageMapInvalidReason"] | null;
+        };
         /** @enum {string} */
-        StateDto: "STAGE" | "SPEAKER" | "PIP" | "PRESENTATION" | "AUDIENCE";
-        StaticAutoFocus: {
+        StageMapCameraStatus: "WALKER_SEEN" | "OUT_OF_FRAME" | "MULTIPLE_PERSONS" | "PTZ_POSITION_UNKNOWN" | "NO_PICTURE";
+        /** @description A Camera with a Person Tracker that can take part in a Stage Map. */
+        StageMapCandidate: {
+            /** Format: int64 */
+            deviceId?: number;
+            name?: string;
+            ptz?: boolean;
+        };
+        /** @description Where the Stage Map predicts the Persons a source Camera sees, in every other Camera. */
+        StageMapCheck: {
+            source?: components["schemas"]["StageMapCameraStatus"];
+            otherCameras?: components["schemas"]["StageMapCheckCamera"][];
+        };
+        /** @description Where the Stage Map predicts the source Camera's Persons in another Camera's image. */
+        StageMapCheckCamera: {
+            /** Format: int64 */
+            deviceId?: number;
+            status?: components["schemas"]["StageMapCheckStatus"];
+            markers?: components["schemas"]["StageMapMarker"][];
+        };
+        /** @enum {string} */
+        StageMapCheckStatus: "READY" | "NOT_MAPPED" | "PTZ_POSITION_UNKNOWN" | "NO_PICTURE";
+        /** @description A point on the stage floor, seen from above, in metres. */
+        StageMapFloorPoint: {
             /** Format: double */
             x?: number;
             /** Format: double */
             y?: number;
-            trackMode?: components["schemas"]["ObsbotAutoFocusTrackMode"];
+        };
+        /** @enum {string} */
+        StageMapInvalidReason: "DEVICE_DELETED" | "CONTROLLER_CHANGED" | "INPUT_CHANGED" | "REGISTERED_CAMERA_CHANGED" | "MOUNT_CHANGED" | "MARKED_BY_OPERATOR" | "IMPORTED";
+        /** @description Where the Stage Map predicts a Person in a Camera's image. */
+        StageMapMarker: {
+            bodyPoint?: components["schemas"]["BodyPoint"];
+            /** Format: double */
+            x?: number;
+            /** Format: double */
+            y?: number;
+        };
+        /** @description The Stage Map's 3D model seen from above: where the Cameras stand and the walk's path, in metres. y points away from the Cameras; the origin is the middle of the walk. */
+        StageMapModel: {
+            status?: components["schemas"]["StageMapModelStatus"];
+            converged?: boolean;
+            uses3d?: boolean;
+            reason?: components["schemas"]["StageMapModelReason"] | null;
+            floor?: components["schemas"]["StageModelFloor"] | null;
+            cameras?: components["schemas"]["StageMapModelCamera"][];
+            walk?: components["schemas"]["StageMapFloorPoint"][];
+            withoutBaseline?: components["schemas"]["StageMapModelPair"][];
+            worseThan2d?: components["schemas"]["StageMapModelPair"][];
+        };
+        /** @description Where a Camera stands in the Stage Map's 3D model and which way it faces at pan 0 and tilt 0. */
+        StageMapModelCamera: {
+            /** Format: int64 */
+            deviceId?: number;
+            position?: components["schemas"]["StageMapFloorPoint"];
+            /** Format: double */
+            height?: number;
+            /** Format: double */
+            heading?: number;
+            /** Format: double */
+            horizontalFov?: number;
+            fovFitted?: boolean;
+            mount?: components["schemas"]["StageMapModelMount"] | null;
+        };
+        /** @description A PTZ Camera's mount axes on the floor plan. The direction at pan p and tilt t is cos(t)·sin(p)·right + sin(t)·up + cos(t)·cos(p)·forward; its heading is atan2(x, y). */
+        StageMapModelMount: {
+            right?: components["schemas"]["StageMapFloorPoint"];
+            up?: components["schemas"]["StageMapFloorPoint"];
+            forward?: components["schemas"]["StageMapFloorPoint"];
+        };
+        /** @description Two Cameras that use the 2D mapping between each other; the list that holds the pair tells why. */
+        StageMapModelPair: {
+            /** Format: int64 */
+            firstDeviceId?: number;
+            /** Format: int64 */
+            secondDeviceId?: number;
+        };
+        /**
+         * @description Why a Stage Map shows no 3D plan, or locates Persons in 2D only.
+         * @enum {string}
+         */
+        StageMapModelReason: "NO_PTZ_CAMERA" | "CAMERAS_TOO_CLOSE" | "NOT_PRECISE" | "MORE_PRECISE_IN_2D";
+        /**
+         * @description Whether a Stage Map has a 3D model.
+         * @enum {string}
+         */
+        StageMapModelStatus: "FITTING" | "READY" | "NONE";
+        /** @description The saved Stage Map, the Cameras that can take part and the running walk. */
+        StageMapPage: {
+            stageMap?: components["schemas"]["StageMap"] | null;
+            candidates?: components["schemas"]["StageMapCandidate"][];
+            walk?: components["schemas"]["StageMapWalk"] | null;
+        };
+        /** @description A Stage Map with its samples, as part of a Project transfer. */
+        StageMapTransfer: {
+            createdAt?: components["schemas"]["Instant"];
+            cameras?: components["schemas"]["StageMapTransferCamera"][];
+            samples?: components["schemas"]["StageMapTransferSample"][];
+        };
+        /** @description A Camera of a transferred Stage Map. */
+        StageMapTransferCamera: {
+            /** Format: int64 */
+            deviceId?: number;
+            controllerType?: string | null;
+            modelName?: string | null;
+            controllerAddress?: string | null;
+            inputType?: string | null;
+            inputSource?: string | null;
+            upsideDown?: boolean | null;
+        };
+        /** @description One Camera's view of the walker in a sample. */
+        StageMapTransferObservation: {
+            /** Format: int64 */
+            deviceId?: number;
+            /** Format: int64 */
+            timestampNanos?: number;
+            /** Format: double */
+            pan?: number | null;
+            /** Format: double */
+            tilt?: number | null;
+            /** Format: double */
+            horizontalFov?: number | null;
+            /** Format: int32 */
+            imageWidth?: number;
+            /** Format: int32 */
+            imageHeight?: number;
+            keyPoints?: string;
+        };
+        /** @description One sample of a transferred Stage Map. */
+        StageMapTransferSample: {
+            /** Format: int32 */
+            index?: number;
+            observations?: components["schemas"]["StageMapTransferObservation"][];
+        };
+        /** @description The progress of a running Stage Map walk. */
+        StageMapWalk: {
+            cameras?: components["schemas"]["StageMapWalkCamera"][];
+            /** Format: int32 */
+            sampleCount?: number;
+            pairs?: components["schemas"]["StageMapWalkPair"][];
+            quality?: components["schemas"]["StageMapWalkQuality"];
+            canFinish?: boolean;
+            /** Format: double */
+            feetShare?: number;
+            frameWider?: boolean;
+        };
+        /** @description What one Camera sees during a Stage Map walk. */
+        StageMapWalkCamera: {
+            /** Format: int64 */
+            deviceId?: number;
+            status?: components["schemas"]["StageMapCameraStatus"];
+        };
+        /** @description How far a Stage Map walk has come for one pair of Cameras. */
+        StageMapWalkPair: {
+            /** Format: int64 */
+            firstDeviceId?: number;
+            /** Format: int64 */
+            secondDeviceId?: number;
+            /** Format: int32 */
+            samples?: number;
+            /** Format: double */
+            coverage?: number;
+            quality?: components["schemas"]["StageMapWalkQuality"];
+        };
+        /** @enum {string} */
+        StageMapWalkQuality: "NOT_ENOUGH" | "ROUGH" | "GOOD";
+        /** @description The Cameras that watch the stage walk. */
+        StageMapWalkStart: {
+            deviceIds?: number[];
+        };
+        /** @enum {string} */
+        StageModelFloor: "TRIANGULATED_ANKLES" | "ASSUMED_BODY_HEIGHT";
+        StageSimulatorControllerSettings: {
+            host?: string;
+            /** Format: int32 */
+            port?: number;
+            camera?: string;
+            home?: components["schemas"]["PTZPosition"] | null;
+        };
+        State: components["schemas"]["VisualSpeakerState"] | components["schemas"]["ControllerState"] | components["schemas"]["PersonTrackerState"] | components["schemas"]["HorseTrackerState"] | components["schemas"]["BorderBrakeState"] | components["schemas"]["AudioActivityState"] | components["schemas"]["AudioLevelState"] | components["schemas"]["AudioLabelEvent"] | components["schemas"]["VideoCutState"] | components["schemas"]["AutoCutEvent"] | components["schemas"]["AutoCutState"] | components["schemas"]["AutoCutShotState"] | components["schemas"]["SteadyModeState"] | components["schemas"]["FramingStableState"] | components["schemas"]["AdaptiveShotSize"] | components["schemas"]["TestUsageState"] | components["schemas"]["CropFrame"] | components["schemas"]["PositionalTriggerState"] | components["schemas"]["HorseTrackingDirectorState"] | components["schemas"]["MusicFollowerStateDto"] | components["schemas"]["OutrankedSpeakerState"] | components["schemas"]["PersonDistributorState"] | components["schemas"]["BeamformingMicrophoneState"];
+        StaticAutoFocus: {
+            /** Format: double */
+            x?: number | null;
+            /** Format: double */
+            y?: number | null;
+            trackMode?: components["schemas"]["AutoFocusTrackMode"] | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -5078,12 +7947,12 @@ export interface components {
         SwitcherConfig: {
             driver?: components["schemas"]["SwitcherDriver"];
             /** @description Properties based on the driver type */
-            properties?: (((components["schemas"]["SwitcherProperties"] | null) | null) | components["schemas"]["SwitcherProperties"] | null) & (components["schemas"]["AtemProperties"] | components["schemas"]["SimulatorProperties"] | components["schemas"]["RossTalkProperties"] | components["schemas"]["VMixProperties"] | components["schemas"]["RolandV160Properties"] | components["schemas"]["OBSProperties"]);
+            properties?: (((components["schemas"]["SwitcherProperties"] | null) | null) | components["schemas"]["SwitcherProperties"] | null) & (components["schemas"]["AtemProperties"] | components["schemas"]["SimulatorProperties"] | components["schemas"]["RossTalkProperties"] | components["schemas"]["VMixProperties"] | components["schemas"]["RolandV160Properties"] | components["schemas"]["OBSProperties"] | components["schemas"]["TriCasterProperties"]);
         };
         /** @enum {string} */
         SwitcherConnectionResult: "CONNECTED" | "TIMEOUT" | "MALFORMED_HOST" | "CONNECTION_FAIL";
         /** @enum {string} */
-        SwitcherDriver: "ATEM" | "SIMULATOR" | "ROSS_TALK" | "V_MIX" | "ROLAND_V160" | "OBS";
+        SwitcherDriver: "ATEM" | "SIMULATOR" | "ROSS_TALK" | "V_MIX" | "ROLAND_V160" | "OBS" | "TRICASTER";
         SwitcherInput: {
             id?: string;
             name?: string;
@@ -5104,11 +7973,22 @@ export interface components {
             isAnOverlayActive?: boolean;
             /** @description Whether Cut is native; false still permits a single-input fallback swap */
             nativeCutSupported?: boolean;
+            /** @description Whether the operator wants the switcher connected; if so, MiruSuite reconnects after a drop */
+            connectionWanted?: boolean;
+            /** @description Why the last connection attempt failed, or null */
+            connectionError?: string;
         };
         /** @enum {string} */
         SwitcherStreamingState: "IDLE" | "CONNECTING" | "STOPPING" | "STREAMING" | "UNKNOWN";
         /** @enum {string} */
-        SwitcherType: "ATEM" | "SIMULATOR" | "ROSS_TALK" | "V_MIX" | "ROLAND_V160" | "OBS";
+        SwitcherType: "ATEM" | "SIMULATOR" | "ROSS_TALK" | "V_MIX" | "ROLAND_V160" | "OBS" | "TRICASTER";
+        /** @description How the person tracker automatically chooses its target in tracking mode ALL */
+        TargetSelectionSettings: {
+            priorityZone?: components["schemas"]["PTZone"] | null;
+            takeBackEnabled?: boolean;
+            /** Format: double */
+            takeBackSeconds?: number;
+        };
         /** @enum {string} */
         TelycamModel: "EXPLORE_XE" | "EXPLORE_SE";
         TelycamViscaControllerSettings: {
@@ -5161,12 +8041,28 @@ export interface components {
             /** Format: double */
             velocityY?: number;
         };
-        /** Format: uuid */
-        UUID: string;
-        UnrealEngineControllerSettings: {
+        TriCasterProperties: {
+            host?: string;
             /** Format: int32 */
             port?: number;
-            home?: components["schemas"]["PTZPosition"] | null;
+            username?: string;
+            password?: string;
+        };
+        /** Format: uuid */
+        UUID: string;
+        UnassignedInputComponentSettings: {
+            descriptor?: components["schemas"]["UnassignedInputDescriptor"] | null;
+            crop?: components["schemas"]["CropRect"] | null;
+        };
+        UnassignedInputDescriptor: {
+            name?: string;
+        };
+        UnreachablePreset: {
+            /** Format: int64 */
+            presetId: number;
+            /** Format: int64 */
+            deviceId: number;
+            message: string;
         };
         UpdateDeviceRequest: {
             name?: string | null;
@@ -5224,15 +8120,53 @@ export interface components {
         };
         /** @enum {string} */
         VideoCutState1: "BLACK" | "CUT" | "ANIMATION" | "NONE";
-        VideoFrameMessage: {
+        VisualSpeakerDetectorSettings: {
+            audioDeviceIds?: number[];
+            profile?: components["schemas"]["VisualSpeakerProfile"];
+        };
+        VisualSpeakerFace: {
+            /** Format: int32 */
+            id?: number;
+            /** Format: float */
+            xmin?: number;
+            /** Format: float */
+            xmax?: number;
+            /** Format: float */
+            ymin?: number;
+            /** Format: float */
+            ymax?: number;
+            /** Format: float */
+            rawScore?: number | null;
+            /** Format: float */
+            score?: number | null;
+        };
+        /** @enum {string} */
+        VisualSpeakerProfile: "STABILIZED" | "DELIBERATE";
+        VisualSpeakerState: {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
-            t: "vf";
+            target: "visualSpeaker";
             /** Format: int64 */
-            device?: number;
-            b64?: string;
+            deviceId?: number;
+            /** Format: int32 */
+            frameWidth?: number;
+            /** Format: int32 */
+            frameHeight?: number;
+            /** Format: int64 */
+            frameTimestamp?: number;
+            /** Format: int64 */
+            scoredTimestamp?: number;
+            faces?: components["schemas"]["VisualSpeakerFace"][];
+            /** Format: int32 */
+            speakerId?: number | null;
+            /** Format: double */
+            scoreAgeMillis?: number | null;
+            /** Format: double */
+            inferenceMillis?: number;
+            /** Format: double */
+            updateIntervalMillis?: number;
         };
         WebcamDiscoveryDto: {
             descriptor?: components["schemas"]["WebcamInputDescriptor"];
@@ -5270,6 +8204,28 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    captureAutoSetupShot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoSetupShot"];
+                };
+            };
+        };
+    };
     getAutoCutSettings: {
         parameters: {
             query?: never;
@@ -5286,6 +8242,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AutoCutSettings"];
+                };
+            };
+        };
+    };
+    getAmbientModeStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AmbientModeStatus"];
+                };
+            };
+        };
+    };
+    setAmbientModeOverride: {
+        parameters: {
+            query?: {
+                override?: components["schemas"]["AmbientModeOverride"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getAudioActivity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudioActivity"];
                 };
             };
         };
@@ -5470,6 +8486,50 @@ export interface operations {
             };
         };
     };
+    getPresentationVideoOverride: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationVideoOverride"];
+                };
+            };
+        };
+    };
+    setPresentationVideoOverride: {
+        parameters: {
+            query?: {
+                override?: boolean;
+            };
+            header?: never;
+            path: {
+                deviceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The presentation video override was updated. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getCredentialsRequired: {
         parameters: {
             query?: never;
@@ -5560,6 +8620,77 @@ export interface operations {
             };
         };
     };
+    getFreeDSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FreeDSettings"];
+                };
+            };
+        };
+    };
+    setFreeDSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FreeDSettings"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FreeDSettings"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getFreeDStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FreeDStatus"];
+                };
+            };
+        };
+    };
     getGeneralSettings: {
         parameters: {
             query?: never;
@@ -5606,6 +8737,115 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    McpSettingsResource_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["McpSettings"];
+                };
+            };
+        };
+    };
+    McpSettingsResource_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["McpSettings"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["McpSettings"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    McpSettingsResource_refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    McpSettingsResource_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["McpStatus"];
+                };
+            };
+        };
+    };
+    McpSettingsResource_rotate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["McpToken"];
+                };
             };
         };
     };
@@ -6059,6 +9299,26 @@ export interface operations {
             };
         };
     };
+    streamNDI: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["NDIDiscoveryDto"][];
+                };
+            };
+        };
+    };
     discoverNetworkDevices: {
         parameters: {
             query?: never;
@@ -6095,6 +9355,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WebcamDiscoveryDto"][];
+                };
+            };
+        };
+    };
+    streamWebcam: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["WebcamDiscoveryDto"][];
+                };
+            };
+        };
+    };
+    OrchestraCoverageResource_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrchestraCoverage"];
                 };
             };
         };
@@ -6359,6 +9661,155 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MusicFollowerStateDto"];
+                };
+            };
+        };
+    };
+    releaseManualAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                cameraDeviceId: number;
+                deviceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getDistributedCameraCandidates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DistributedCameraCandidate"][];
+                };
+            };
+        };
+    };
+    confirmRedistribution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RedistributionDecision"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    dismissRedistribution: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RedistributionDecision"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getRedistributionBehaviors: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RedistributionBehaviorOption"][];
+                };
+            };
+        };
+    };
+    getPersonDistributorState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDistributorState"];
                 };
             };
         };
@@ -6634,6 +10085,28 @@ export interface operations {
             };
         };
     };
+    getPtzFocusCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FocusCapabilities"];
+                };
+            };
+        };
+    };
     requestPtzFocusUpdates: {
         parameters: {
             query?: never;
@@ -6651,6 +10124,28 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    configureFreeDOutput: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FreeDOutputConfiguration"];
+                };
             };
         };
     };
@@ -6672,6 +10167,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Device"];
+                };
+            };
+        };
+    };
+    getCameraLatency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CameraLatency"];
+                };
+            };
+        };
+    };
+    resetCameraLatency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CameraLatency"];
+                };
+            };
+        };
+    };
+    getDeviceDeletionImpact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceDeletionImpact"];
                 };
             };
         };
@@ -6916,6 +10477,48 @@ export interface operations {
             };
         };
     };
+    identifyMicrophone: {
+        parameters: {
+            query?: {
+                active?: boolean;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    trustMicrophoneCertificate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     getPanorama: {
         parameters: {
             query?: never;
@@ -6998,6 +10601,74 @@ export interface operations {
             };
         };
     };
+    listPanoramaImages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PanoramaImage"][];
+                };
+            };
+        };
+    };
+    getPanoramaImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                panoramaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
+                };
+            };
+        };
+    };
+    getPanoramaCoordinates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                panoramaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Panorama spherical projection */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PanoramaCoordinates"];
+                };
+            };
+        };
+    };
     getLatestPanorama: {
         parameters: {
             query?: never;
@@ -7019,6 +10690,76 @@ export interface operations {
                 };
             };
             /** @description No panorama exists for this project and device */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    addCompanion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                personId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Person added */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The device has no head tracking director, or a person distributor chooses its target person */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Device not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removeFromGroup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+                personId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Person removed */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The device has no head tracking director, or a person distributor chooses its target person */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Device not found */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -7758,6 +11499,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    getLicenseWarning: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Returns the warning; its message is null if there is none */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LicenseWarning"];
+                };
             };
         };
     };
@@ -8682,6 +12443,241 @@ export interface operations {
             };
         };
     };
+    MusicScoreResource_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pieceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MusicScore"];
+                };
+            };
+        };
+    };
+    MusicScoreResource_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pieceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                    /** Format: int64 */
+                    revision?: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MusicScore"];
+                };
+            };
+        };
+    };
+    MusicScoreResource_remove: {
+        parameters: {
+            query?: {
+                revision?: number;
+            };
+            header?: never;
+            path: {
+                pieceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MusicScore"];
+                };
+            };
+        };
+    };
+    MusicScoreResource_pdf: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pieceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": unknown;
+                };
+            };
+        };
+    };
+    MusicScoreResource_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pieceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MusicScoreMarkerInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MusicScore"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MusicScoreResource_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                markerId: number;
+                pieceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MusicScoreMarkerInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MusicScore"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MusicScoreResource_delete: {
+        parameters: {
+            query?: {
+                revision?: number;
+            };
+            header?: never;
+            path: {
+                markerId: number;
+                pieceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MusicScore"];
+                };
+            };
+        };
+    };
+    MusicPieceResource_replaceSkipRegions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pieceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReplaceMusicSkipRegions"];
+            };
+        };
+        responses: {
+            /** @description Updated music piece */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MusicPiece"];
+                };
+            };
+            /** @description Invalid skip regions */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MusicApiError"];
+                };
+            };
+            /** @description The recording, revision, or readiness changed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MusicApiError"];
+                };
+            };
+        };
+    };
     SetlistResource_list: {
         parameters: {
             query?: never;
@@ -9092,6 +13088,143 @@ export interface operations {
             };
         };
     };
+    getPresetDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresetDraft"];
+                };
+            };
+        };
+    };
+    createPresetDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresetDraftCreate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresetDraft"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelPresetDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: number;
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    updatePresetDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: number;
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresetDraftPatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresetDraft"];
+                };
+            };
+        };
+    };
+    finalizePresetDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: number;
+                draftId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PresetDraftFinalize"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresetEntity"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     isGainControlEnabled: {
         parameters: {
             query?: never;
@@ -9220,6 +13353,28 @@ export interface operations {
             };
         };
     };
+    renewQuickEditProtection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                leaseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuickEditProtectionLease"];
+                };
+            };
+        };
+    };
     playActivePreset: {
         parameters: {
             query?: {
@@ -9240,6 +13395,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PresetFeedback"][];
+                };
+            };
+        };
+    };
+    getUnreachablePresets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnreachablePreset"][];
                 };
             };
         };
@@ -9517,6 +13692,707 @@ export interface operations {
             };
         };
     };
+    duplicateProject: {
+        parameters: {
+            query?: {
+                name?: string;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description ID of the newly created, inactive project */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": number;
+                };
+            };
+            /** @description Invalid name or duplication is not allowed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Source project not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CueAssignmentsResource_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CueConnections"];
+                };
+            };
+        };
+    };
+    CueAssignmentsResource_groups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CueTransferGroup"][];
+                };
+            };
+        };
+    };
+    CueAssignmentsResource_apply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: number;
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CueTransferApply"];
+            };
+        };
+        responses: {
+            /** @description Restored connection counts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CueTransferResult"];
+                };
+            };
+            /** @description Invalid cue review request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The active project or reviewed inputs changed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CueAssignmentsResource_details: {
+        parameters: {
+            query?: {
+                deviceId?: number;
+                page?: number;
+                pieceId?: number;
+                search?: string;
+                status?: string;
+            };
+            header?: never;
+            path: {
+                groupId: number;
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CueTransferPage"];
+                };
+            };
+        };
+    };
+    CueAssignmentsResource_dismiss: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                groupId: number;
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CueTransferDismiss"];
+            };
+        };
+        responses: {
+            /** @description Number of discarded connections */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": number;
+                };
+            };
+            /** @description Invalid cue review request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The active project or reviewed inputs changed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CuePlanResource_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pieceId: number;
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CuePlan"];
+                };
+            };
+        };
+    };
+    CuePlanResource_clear: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pieceId: number;
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CueClearInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CueClearResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CuePlanResource_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                annotationId: number;
+                pieceId: number;
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CueAssignmentInput"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CuePlanResource_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                annotationId: number;
+                pieceId: number;
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CuePlanResource_apply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pieceId: number;
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CueAutoPlanInput"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CuePlanResource_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pieceId: number;
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CueAutoPlanInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CueAutoPlanPreview"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getStageMap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The saved Stage Map, candidates and the running walk */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageMapPage"];
+                };
+            };
+            /** @description The project is not active */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    invalidateStageMapCamera: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: number;
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The saved Stage Map */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageMap"];
+                };
+            };
+            /** @description The project has no Stage Map or the Camera is not part of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The project is not active */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    markStageMapCameraValid: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deviceId: number;
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The saved Stage Map */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageMap"];
+                };
+            };
+            /** @description The project has no Stage Map or the Camera is not part of it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The project is not active, or the Device was deleted or has no Person Tracker */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    checkStageMap: {
+        parameters: {
+            query?: {
+                sourceDeviceId?: number;
+            };
+            header?: never;
+            path: {
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A marker per Person on every other Camera that can show one */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageMapCheck"];
+                };
+            };
+            /** @description The Camera is missing or not a valid part of the Stage Map */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The project has no Stage Map */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The project is not active or the Stage Map needs re-walking */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getStageMapModel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The 3D model, or why there is none */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageMapModel"];
+                };
+            };
+            /** @description The project has no Stage Map, or the 3D Stage Map is switched off */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The project is not active */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getStageMapWalk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Every Camera's status, the samples, coverage and quality */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageMapWalk"];
+                };
+            };
+            /** @description The stage is not being walked */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The project is not active */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    startStageMapWalk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StageMapWalkStart"];
+            };
+        };
+        responses: {
+            /** @description The walk started */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageMapWalk"];
+                };
+            };
+            /** @description Fewer than two Cameras, or a Camera without a Person Tracker */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The project is not active or the stage is already being walked */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    cancelStageMapWalk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The walk was discarded */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The stage is not being walked */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The project is not active */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    finishStageMapWalk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The saved Stage Map */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StageMap"];
+                };
+            };
+            /** @description The stage is not being walked */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The project is not active or the walk cannot be finished yet */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listPTZCameraReferences: {
         parameters: {
             query?: never;
@@ -9591,6 +14467,48 @@ export interface operations {
             };
         };
     };
+    getCalibrationReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalibrationReport"];
+                };
+            };
+        };
+    };
+    getAllCalibrationReports: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalibrationReportBundle"];
+                };
+            };
+        };
+    };
     startCalibration: {
         parameters: {
             query?: {
@@ -9615,6 +14533,37 @@ export interface operations {
                 content: {
                     "application/json": number;
                 };
+            };
+        };
+    };
+    startCalibrationBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalibrationBatchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalibrationBatch"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -9683,7 +14632,29 @@ export interface operations {
             };
         };
     };
-    streamState: {
+    getCalibrationReportForCalibration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                index: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalibrationReport"];
+                };
+            };
+        };
+    };
+    SocketTicketResource_issueTicket: {
         parameters: {
             query?: never;
             header?: never;
@@ -9698,7 +14669,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["State"][];
+                    "application/json": components["schemas"]["SocketTicket"];
+                };
+            };
+        };
+    };
+    streamState: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Server-sent events with one state object per event. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["State"];
                 };
             };
         };
@@ -9864,6 +14855,186 @@ export interface operations {
             };
         };
     };
+    getEdlRecordingStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EdlRecordingStatus"];
+                };
+            };
+        };
+    };
+    downloadRecordingExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": unknown;
+                    "application/xml": unknown;
+                };
+            };
+        };
+    };
+    listEdlFiles: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EdlFile"][];
+                };
+            };
+        };
+    };
+    downloadEdlFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                filename: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": unknown;
+                };
+            };
+        };
+    };
+    getRecordingExportDetails: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                filename: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingDetails"];
+                };
+            };
+        };
+    };
+    previewRecordingExport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                filename: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordingExportRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingExportPreview"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    startEdlRecording: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EdlRecordingStatus"];
+                };
+            };
+        };
+    };
+    stopEdlRecording: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EdlRecordingStatus"];
+                };
+            };
+        };
+    };
     getSwitcherInfo: {
         parameters: {
             query?: never;
@@ -9921,6 +15092,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Enable Studio Mode in OBS before setting Preview */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreviewPreconditionError"];
+                };
             };
         };
     };
@@ -10077,6 +15257,26 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    getSafeStart: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": boolean;
+                };
             };
         };
     };

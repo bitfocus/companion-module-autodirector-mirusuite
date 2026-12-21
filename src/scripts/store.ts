@@ -16,8 +16,12 @@ import type {
 } from '../api/types.js'
 import { getDirectorType, getInputComponentType } from './helpers.js'
 import Backend from '../api/backend.js'
+import { ProductionSnapshots } from './production-snapshots.js'
 
 export class Store {
+	readonly productionSnapshots = new ProductionSnapshots()
+	liveStateGeneration = 0
+	projectRefreshes = 0
 	private self: MiruSuiteModuleInstance
 	private devices: Device[] = []
 	private activePresetMap: { [name: string]: ActivePreset } = {}
@@ -35,6 +39,8 @@ export class Store {
 	private setlists: Setlist[] = []
 	private musicFollowerStates = new Map<number, MusicFollowerState>()
 	private liveStates = new Map<string, State>()
+	private audioActivityRequest: object | undefined
+	private personDistributorRequest: object | undefined
 	private autoCutStateReceivedAt: number | null = null
 	private configurationLoaded = false
 
@@ -238,11 +244,15 @@ export class Store {
 	}
 
 	async loadLiveInputs(): Promise<boolean> {
+		const backend = this.backend
+		const generation = this.liveStateGeneration
 		const previousInputs = JSON.stringify(this.getSwitcherInputs())
-		this.switcherState =
-			typeof this.backend.getSwitcherState === 'function'
-				? await this.backend.getSwitcherState()
-				: { programs: await this.backend.getLiveInputs() }
+		const state =
+			typeof backend.getSwitcherState === 'function'
+				? await backend.getSwitcherState()
+				: { programs: await backend.getLiveInputs() }
+		if (this.self.backend !== backend || this.liveStateGeneration !== generation) return false
+		this.switcherState = state
 		return previousInputs !== JSON.stringify(this.getSwitcherInputs())
 	}
 
@@ -346,6 +356,38 @@ export class Store {
 		return this.liveStates.get(`${target}:${deviceId ?? 'global'}`)
 	}
 
+	async refreshAudioActivity(backend: Backend): Promise<void> {
+		const request = {}
+		this.audioActivityRequest = request
+		const previous = this.getLiveState('audioActivity')
+		const value = await backend.loadAudioActivity()
+		if (value && this.audioActivityRequest === request && this.getLiveState('audioActivity') === previous) {
+			this.applyLiveState({ ...value, target: 'audioActivity' })
+		}
+	}
+
+	async refreshPersonDistributors(backend: Backend): Promise<void> {
+		const request = {}
+		this.personDistributorRequest = request
+		await Promise.all(
+			this.getDevices().flatMap(({ id, components }) => {
+				if (id === undefined || !components?.personDistributor) return []
+				const previous = this.getLiveState('personDistributor', id)
+				return [
+					backend.loadPersonDistributor(id).then((value) => {
+						if (
+							value &&
+							this.personDistributorRequest === request &&
+							this.getLiveState('personDistributor', id) === previous
+						) {
+							this.applyLiveState({ ...value, target: 'personDistributor', deviceId: id })
+						}
+					}),
+				]
+			}),
+		)
+	}
+
 	getAutoCutRemainingTime(now = Date.now()): number {
 		const state = this.getLiveState('autoCutState')
 		if (state?.target !== 'autoCutState' || state.remainingTime === undefined) return -1
@@ -370,6 +412,10 @@ export class Store {
 	}
 
 	clearLiveState(): void {
+		this.productionSnapshots.clear()
+		this.liveStateGeneration++
+		this.audioActivityRequest = undefined
+		this.personDistributorRequest = undefined
 		this.liveStates.clear()
 		this.musicFollowerStates.clear()
 		this.autoCutStateReceivedAt = null

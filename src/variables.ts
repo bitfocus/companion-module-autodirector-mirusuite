@@ -3,9 +3,11 @@ import { ptzArrowValues } from './static/arrows.js'
 import type { Device } from './api/types.js'
 import type { MiruSuiteModuleInstance } from './main.js'
 import { getInputComponentType, hasPTZController } from './scripts/helpers.js'
+import { productionVariables, publishRedistributionProposals } from './production.js'
 
 export function UpdateVariableDefinitions(self: MiruSuiteModuleInstance): void {
 	const definitions: Record<string, { name: string }> = {
+		...productionVariables(self).definitions,
 		connection: { name: 'Connection status' },
 		device_count: { name: 'Configured devices' },
 		video_device_count: { name: 'Video devices' },
@@ -93,18 +95,23 @@ export function UpdateVariableDefinitions(self: MiruSuiteModuleInstance): void {
 
 	self.setVariableDefinitions(definitions)
 	if (!self.ptzArrowImagesInitialized) {
-		self.setVariableValues({ ...buildVariableValues(self), ...ptzArrowValues })
+		UpdateVariableValues(self, ptzArrowValues)
 		self.ptzArrowImagesInitialized = true
 	} else {
-		self.setVariableValues(buildVariableValues(self))
+		UpdateVariableValues(self)
 	}
 }
 
-export function UpdateVariableValues(self: MiruSuiteModuleInstance): void {
-	self.setVariableValues(buildVariableValues(self))
+export function UpdateVariableValues(self: MiruSuiteModuleInstance, extraValues?: Record<string, JsonValue>): void {
+	const { values, proposals } = productionVariables(self)
+	self.setVariableValues(Object.assign(buildVariableValues(self, values), extraValues))
+	publishRedistributionProposals(self, proposals)
 }
 
-function buildVariableValues(self: MiruSuiteModuleInstance): Record<string, JsonValue> {
+function buildVariableValues(
+	self: MiruSuiteModuleInstance,
+	productionValues: Record<string, JsonValue>,
+): Record<string, JsonValue> {
 	const devices = self.store.getDevices()
 	const videoDevices = self.store.getVideoDevices()
 	const audioDevices = self.store.getAudioDevices()
@@ -116,6 +123,7 @@ function buildVariableValues(self: MiruSuiteModuleInstance): Record<string, Json
 	const shotState = liveShots?.target === 'autoCutShotState' ? liveShots : undefined
 	const orchestra = self.store.getOrchestraSettings()
 	const values: Record<string, JsonValue> = {
+		...productionValues,
 		connection: self.connectionState,
 		device_count: devices.length,
 		video_device_count: videoDevices.length,

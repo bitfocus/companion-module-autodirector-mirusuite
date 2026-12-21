@@ -2,6 +2,13 @@ import type { InstanceTypes } from '@companion-module/base'
 import type { ModuleConfig, ModuleSecrets } from './config.js'
 
 export type ActionSchemas = {
+	setAmbientMode: { options: { mode?: string | number } }
+	setPresentationOverride: { options: { deviceId?: string | number; mode?: string | number } }
+	setEdlRecording: { options: { mode?: string | number } }
+	decideRedistribution: {
+		options: { distributorId?: string | number; deviceId?: string | number; mode?: string | number }
+	}
+	releaseAssignment: { options: { distributorId?: string | number; deviceId?: string | number } }
 	setShotSize: { options: { size?: string | number; deviceId?: string | number } }
 	toggleDirector: { options: { deviceId?: string | number } }
 	setDirector: { options: { deviceId?: string | number; enabled?: string | number } }
@@ -60,6 +67,13 @@ export type ActionSchemas = {
 }
 
 export type FeedbackSchemas = {
+	ambientMode: { type: 'boolean'; options: { mode?: string | number } }
+	presentationOverride: { type: 'boolean'; options: { deviceId?: string | number; mode?: string | number } }
+	edlRecording: { type: 'boolean'; options: Record<string, never> }
+	audioActivity: { type: 'boolean'; options: { deviceId?: string | number; mode?: string | number } }
+	presetUnreachable: { type: 'boolean'; options: { preset?: string | number; deviceId?: string | number } }
+	redistributionPending: { type: 'boolean'; options: { distributorId?: string | number; deviceId?: string | number } }
+	manualAssignment: { type: 'boolean'; options: { distributorId?: string | number; deviceId?: string | number } }
 	enabledComponentType: { type: 'boolean'; options: { deviceId?: string | number; componentType?: string | number } }
 	directorStatus: { type: 'advanced'; options: { deviceId?: string | number } }
 	trackingMode: {

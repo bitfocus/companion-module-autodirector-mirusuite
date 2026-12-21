@@ -5,6 +5,7 @@ import { GetSwitcherActions } from './actions/switcher.js'
 import { GetProjectActions } from './actions/projects.js'
 import { GetGamepadActions } from './actions/gamepad.js'
 import { GetOrchestraActions } from './actions/orchestra.js'
+import { productionActions } from './production.js'
 
 export function UpdateActions(self: MiruSuiteModuleInstance): void {
 	self.setActionDefinitions({
@@ -14,5 +15,6 @@ export function UpdateActions(self: MiruSuiteModuleInstance): void {
 		...GetProjectActions(self),
 		...GetGamepadActions(self),
 		...GetOrchestraActions(self),
+		...productionActions(self),
 	})
 }

@@ -44,6 +44,16 @@ Add an action directly when a preset does not expose the option you need. Availa
 - **Music Follower:** start or stop a device's component; select an analyzed, ready music piece or a ready setlist entry; move to the next or previous entry; or reset the follower.
 - **Orchestra:** enable/disable a device in Orchestra and update Boolean, numeric, or excluded-device settings.
 
+## Live production controls
+
+- **AutoCut:** Use **Follow Playout**, **Force On**, or **Force Off** to set ambient mode. The keys show its effective state, including a microphone interruption. The presentation override key shows when video is forced or the override is suspended because the source is unavailable.
+- **Audio Activity:** Add a **Speaking** or **Playing** status key for configured microphones or playout channels. The same values are available as device variables.
+- **Switcher:** Use **Start EDL** and **Stop EDL** with any connected switcher. EDL recording status and filename are available as variables.
+- **Saved Presets:** The **Preset Unreachable** feedback highlights a recall button when MiruSuite reports that a camera failed to reach the saved position.
+- **Person Distributor:** Add **Accept** and **Decline** keys for each distributed camera. Each key shows the person in the current proposal. A press acts when exactly one proposal is pending and MiruSuite still reports that camera and person during validation. If a proposal changes or several proposals are pending, check the updated keys or use MiruSuite to choose. **Release Manual Assignment** gives a manually assigned camera back to its distributor.
+
+These controls depend on the endpoints and components configured in MiruSuite.
+
 ## Feedbacks
 
 Feedbacks let a button reflect MiruSuite's current state. Depending on your configuration, the module provides feedback for:

@@ -33,6 +33,7 @@ import { getGamepadPresets } from './presets/gamepad.js'
 import { getOrchestraPresets } from './presets/orchestra.js'
 import { getProjectPresets } from './presets/projects.js'
 import { getSwitcherPresets } from './presets/switcher.js'
+import { productionPresets } from './production.js'
 import {
 	createDeviceOptions,
 	createFaceOptions,
@@ -126,6 +127,7 @@ export function UpdatePresets(self: MiruSuiteModuleInstance): void {
 		getCameraWorkflowPresets(self),
 		getGamepadPresets(self),
 		getOrchestraPresets(self),
+		productionPresets(self),
 	)
 	const { structure, definitions } = organizePresets(self, presets)
 	self.setPresetDefinitions(structure, definitions)

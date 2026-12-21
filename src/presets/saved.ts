@@ -43,6 +43,11 @@ export function addPlayPresetPreset(presets: CompanionPresetDefinitions, preset:
 					bgcolor: combineRgb(255, 0, 0),
 				},
 			},
+			{
+				feedbackId: 'presetUnreachable',
+				options: { preset: preset.id, deviceId: -1 },
+				style: { bgcolor: combineRgb(155, 90, 0) },
+			},
 		],
 	}
 }

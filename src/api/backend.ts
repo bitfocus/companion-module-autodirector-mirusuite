@@ -3,7 +3,8 @@ import { InstanceStatus } from '@companion-module/base'
 import { MiruSuiteModuleInstance } from '../main.js'
 import { getComponentOfType } from '../scripts/helpers.js'
 import createClient, { type Client } from 'openapi-fetch'
-import { paths } from './openapi.js'
+import type { components, paths } from './openapi.js'
+import { productionFeedbacks, refreshProduction } from '../production.js'
 import type {
 	ActivePreset,
 	Device,
@@ -27,6 +28,7 @@ export default class Backend {
 	private self: MiruSuiteModuleInstance
 	private baseUrl: string | undefined = undefined
 	private _client: Client<paths> | undefined = undefined
+	private recoveringConnection = false
 
 	get client(): Client<paths> {
 		if (this._client === undefined) {
@@ -58,19 +60,25 @@ export default class Backend {
 					const requestUrl = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
 					const projectLoadConflict =
 						response.status === 409 && new URL(requestUrl, this.baseUrl).pathname === '/api/projects/load'
+					const pathname = new URL(requestUrl, this.baseUrl).pathname
+					const productionEndpoint =
+						/^(?:\/api\/autocut\/(?:ambientMode(?:Override)?|audioActivity|videoOverride\/\d+)|\/api\/switcher\/edl(?:\/(?:start|stop))?|\/api\/projects\/active\/presets\/unreachable|\/api\/devices\/\d+\/person-distributor\/.*)$/.test(
+							pathname,
+						)
+					// Optional endpoints and rejected production commands do not change connection health.
+					if (productionEndpoint && !response.ok) return response
 					if (!response.ok && !projectLoadConflict) {
 						throw new Error(`MiruSuite returned ${response.status} ${response.statusText}`)
 					}
 					if (projectLoadConflict) return response
 					// Recover once, without letting HTTP success hide a broken event stream.
 					if (
+						!this.recoveringConnection &&
 						this.self.connectionState === 'Disconnected' &&
 						this.self.guiStreamConnected &&
 						this.self.store.hasConfiguration
 					) {
-						this.self.connectionState = 'Connected'
-						this.self.updateStatus(InstanceStatus.Ok)
-						this.self.updateVariableValues()
+						void this.recoverConnection()
 					}
 					return response
 				} catch (error) {
@@ -90,6 +98,7 @@ export default class Backend {
 							'autoCutState',
 							'dominantSpeaker',
 							'dominantSpeakerOverride',
+							...productionFeedbacks,
 						)
 					}
 					throw error
@@ -120,6 +129,115 @@ export default class Backend {
 			this.self.updateStatus(InstanceStatus.ConnectionFailure)
 			throw error
 		}
+	}
+
+	private async recoverConnection(): Promise<void> {
+		const { backend, store } = this.self
+		if (backend && backend !== this) return
+		const generation = store.liveStateGeneration
+		const current = () =>
+			this.self.backend === backend && this.self.guiStreamConnected && store.liveStateGeneration === generation
+		let definitionsChanged = false
+		this.recoveringConnection = true
+		try {
+			if (backend === this) {
+				// The switcher state was cleared, and the EDL refresh needs it to know whether a switcher is connected.
+				const inputsChanged = await store.loadLiveInputs()
+				if (!current()) return
+				definitionsChanged = (await refreshProduction(this.self)) || inputsChanged
+			}
+			if (!current()) return
+			this.self.connectionState = 'Connected'
+			this.self.updateStatus(InstanceStatus.Ok)
+			if (definitionsChanged) this.self.updateDefinitions()
+			this.self.updateVariableValues()
+			if (backend === this)
+				this.self.checkFeedbacks('liveDevice', 'liveInput', 'switcherBusInput', ...productionFeedbacks)
+		} catch (error) {
+			this.self.log('warn', `Could not restore MiruSuite production state after HTTP recovery: ${String(error)}`)
+		} finally {
+			this.recoveringConnection = false
+		}
+	}
+
+	async loadAmbientMode(): Promise<components['schemas']['AmbientModeStatus'] | undefined> {
+		return (await this.client.GET('/api/autocut/ambientMode')).data
+	}
+
+	async loadAudioActivity(): Promise<components['schemas']['AudioActivity'] | undefined> {
+		return (await this.client.GET('/api/autocut/audioActivity')).data
+	}
+
+	async setAmbientMode(override: components['schemas']['AmbientModeOverride']): Promise<void> {
+		this.requireProductionSuccess(
+			await this.client.POST('/api/autocut/ambientModeOverride', {
+				params: { query: { override } },
+			}),
+		)
+	}
+
+	async loadPresentationOverride(
+		deviceId: number,
+	): Promise<components['schemas']['PresentationVideoOverride'] | undefined> {
+		return (await this.client.GET('/api/autocut/videoOverride/{deviceId}', { params: { path: { deviceId } } })).data
+	}
+
+	async setPresentationOverride(deviceId: number, override: boolean): Promise<void> {
+		this.requireProductionSuccess(
+			await this.client.POST('/api/autocut/videoOverride/{deviceId}', {
+				params: { path: { deviceId }, query: { override } },
+			}),
+		)
+	}
+
+	async loadEdlRecording(): Promise<components['schemas']['EdlRecordingStatus'] | undefined> {
+		return (await this.client.GET('/api/switcher/edl')).data
+	}
+
+	async setEdlRecording(recording: boolean): Promise<components['schemas']['EdlRecordingStatus'] | undefined> {
+		const result = await this.client.POST(recording ? '/api/switcher/edl/start' : '/api/switcher/edl/stop')
+		this.requireProductionSuccess(result)
+		return result.data
+	}
+
+	async loadUnreachablePresets(): Promise<components['schemas']['UnreachablePreset'][] | undefined> {
+		return (await this.client.GET('/api/projects/active/presets/unreachable')).data
+	}
+
+	async loadPersonDistributor(deviceId: number): Promise<components['schemas']['PersonDistributorState'] | undefined> {
+		return (
+			await this.client.GET('/api/devices/{deviceId}/person-distributor/state', {
+				params: { path: { deviceId } },
+			})
+		).data
+	}
+
+	async decideRedistribution(
+		deviceId: number,
+		cameraDeviceId: number,
+		personId: number,
+		confirm: boolean,
+	): Promise<void> {
+		this.requireProductionSuccess(
+			await this.client.POST(
+				confirm
+					? '/api/devices/{deviceId}/person-distributor/confirm'
+					: '/api/devices/{deviceId}/person-distributor/dismiss',
+				{ params: { path: { deviceId } }, body: { cameraDeviceId, personId } },
+			),
+		)
+	}
+
+	async releaseManualAssignment(deviceId: number, cameraDeviceId: number): Promise<void> {
+		this.requireProductionSuccess(
+			await this.client.POST('/api/devices/{deviceId}/person-distributor/cameras/{cameraDeviceId}/release', {
+				params: { path: { deviceId, cameraDeviceId } },
+			}),
+		)
+	}
+
+	private requireProductionSuccess({ response }: { response: Response }): void {
+		if (!response.ok) throw new Error(`MiruSuite returned HTTP ${response.status} for the production command`)
 	}
 
 	async loadDevices(): Promise<Device[]> {

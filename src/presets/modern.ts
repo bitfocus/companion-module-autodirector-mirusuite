@@ -37,6 +37,11 @@ export function organizePresets(
 				}
 			}
 		}
+		if (!actions.length) {
+			for (const feedback of preset.feedbacks ?? []) {
+				if (feedback.feedbackId === 'audioActivity') deviceIds.add(Number(feedback.options.deviceId))
+			}
+		}
 		// A preset targeting several devices belongs to the application section.
 		const deviceId = deviceIds.size === 1 ? [...deviceIds][0] : undefined
 		const device = deviceId === undefined ? undefined : self.store.getDeviceById(deviceId)
