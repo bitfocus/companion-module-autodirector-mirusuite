@@ -21,8 +21,8 @@ const presentationModes = [
 	{ id: 'suspended', label: 'Suspended' },
 	{ id: 'auto', label: 'Auto' },
 ]
-type ProductionRefresh = ProductionSnapshot | 'distributor'
-const statuses: ProductionRefresh[] = ['ambient', 'presentation', 'edl', 'unreachable', 'distributor']
+type ProductionRefresh = ProductionSnapshot | 'audio' | 'distributor'
+const statuses: ProductionRefresh[] = ['ambient', 'presentation', 'edl', 'unreachable', 'audio', 'distributor']
 
 export const productionFeedbacks = [
 	'ambientMode',
@@ -43,11 +43,11 @@ export async function refreshProduction(
 	if (!backend || !production || typeof backend.loadAmbientMode !== 'function') return false
 	const previous = [!!production.ambient, !!production.edl, ...production.presentation.keys()].join(',')
 	const results = await Promise.allSettled(
-		(kinds.length ? kinds : statuses).map(async (kind) =>
-			kind === 'distributor'
-				? self.store.refreshPersonDistributors(backend)
-				: production.refresh(self.store, backend, kind),
-		),
+		(kinds.length ? kinds : statuses).map(async (kind) => {
+			if (kind === 'audio') return self.store.refreshAudioActivity(backend)
+			if (kind === 'distributor') return self.store.refreshPersonDistributors(backend)
+			return production.refresh(self.store, backend, kind)
+		}),
 	)
 	for (const result of results) {
 		if (result.status === 'rejected')
@@ -71,6 +71,20 @@ function singleProposal(state: ReturnType<typeof distributorState>, cameraId: nu
 	const matching = state?.pending?.filter((item) => item.deviceId === cameraId)
 	const proposal = matching?.length === 1 ? matching[0] : undefined
 	return proposal?.personId === undefined ? undefined : { ...proposal, personId: proposal.personId }
+}
+
+type RedistributionProposal = NonNullable<ReturnType<typeof singleProposal>>
+// Actions validate the proposal whose subject was last sent to Companion.
+const publishedProposals = new WeakMap<
+	MiruSuiteModuleInstance,
+	{ generation: number; proposals: ReadonlyMap<string, RedistributionProposal> }
+>()
+
+export function publishRedistributionProposals(
+	self: MiruSuiteModuleInstance,
+	proposals: ReadonlyMap<string, RedistributionProposal>,
+): void {
+	publishedProposals.set(self, { generation: self.store.liveStateGeneration, proposals })
 }
 
 function presentationState(self: MiruSuiteModuleInstance, id: number) {
@@ -117,11 +131,12 @@ const edlCommandInFlight = new WeakSet<MiruSuiteModuleInstance>()
 async function decide(self: MiruSuiteModuleInstance, distributorId: number, cameraId: number, confirm: boolean) {
 	const backend = self.backend
 	const store = self.store
-	const projectId = self.store.getActiveProject()?.id
+	const projectId = store.getActiveProject()?.id
 	const generation = store.liveStateGeneration
-	const proposal = singleProposal(distributorState(self, distributorId), cameraId)
+	const key = distributorPrefix(distributorId, cameraId)
+	const published = publishedProposals.get(self)
+	const proposal = published?.generation === generation ? published.proposals.get(key) : undefined
 	if (!backend || !proposal || store.projectRefreshes || self.connectionState !== 'Connected') return
-	const key = distributorId + ':' + cameraId
 	const inFlight = redistributionInFlight.get(self) ?? new Set<string>()
 	if (inFlight.has(key)) return
 	redistributionInFlight.set(self, inFlight)
@@ -390,9 +405,11 @@ function distributorPrefix(distributorId: number, cameraId: number) {
 export function productionVariables(self: MiruSuiteModuleInstance): {
 	definitions: Record<string, { name: string }>
 	values: Record<string, JsonValue>
+	proposals: ReadonlyMap<string, RedistributionProposal>
 } {
 	const definitions: Record<string, { name: string }> = {}
 	const values: Record<string, JsonValue> = {}
+	const proposals = new Map<string, RedistributionProposal>()
 	function variable(id: string, name: string, value: JsonValue | undefined) {
 		definitions[id] = { name }
 		values[id] = value ?? ''
@@ -449,6 +466,7 @@ export function productionVariables(self: MiruSuiteModuleInstance): {
 		const state = distributorState(self, distributorId)
 		const prefix = distributorPrefix(distributorId, cameraId)
 		const proposal = singleProposal(state, cameraId)
+		if (proposal) proposals.set(prefix, proposal)
 		const label = name + ' (Distributor ' + distributorId + '): '
 		const hasMultiple = (state?.pending?.filter((item) => item.deviceId === cameraId).length ?? 0) > 1
 		variable(prefix + '_role', label + 'Role', state?.cameras?.find((item) => item.deviceId === cameraId)?.role)
@@ -462,7 +480,7 @@ export function productionVariables(self: MiruSuiteModuleInstance): {
 					: '',
 		)
 	}
-	return { definitions, values }
+	return { definitions, values, proposals }
 }
 
 const variableText = (id: string) => '$(autodirector-mirusuite:' + id + ')'

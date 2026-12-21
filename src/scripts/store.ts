@@ -39,6 +39,7 @@ export class Store {
 	private setlists: Setlist[] = []
 	private musicFollowerStates = new Map<number, MusicFollowerState>()
 	private liveStates = new Map<string, State>()
+	private audioActivityRequest: object | undefined
 	private personDistributorRequest: object | undefined
 	private autoCutStateReceivedAt: number | null = null
 	private configurationLoaded = false
@@ -243,11 +244,15 @@ export class Store {
 	}
 
 	async loadLiveInputs(): Promise<boolean> {
+		const backend = this.backend
+		const generation = this.liveStateGeneration
 		const previousInputs = JSON.stringify(this.getSwitcherInputs())
-		this.switcherState =
-			typeof this.backend.getSwitcherState === 'function'
-				? await this.backend.getSwitcherState()
-				: { programs: await this.backend.getLiveInputs() }
+		const state =
+			typeof backend.getSwitcherState === 'function'
+				? await backend.getSwitcherState()
+				: { programs: await backend.getLiveInputs() }
+		if (this.self.backend !== backend || this.liveStateGeneration !== generation) return false
+		this.switcherState = state
 		return previousInputs !== JSON.stringify(this.getSwitcherInputs())
 	}
 
@@ -351,6 +356,16 @@ export class Store {
 		return this.liveStates.get(`${target}:${deviceId ?? 'global'}`)
 	}
 
+	async refreshAudioActivity(backend: Backend): Promise<void> {
+		const request = {}
+		this.audioActivityRequest = request
+		const previous = this.getLiveState('audioActivity')
+		const value = await backend.loadAudioActivity()
+		if (value && this.audioActivityRequest === request && this.getLiveState('audioActivity') === previous) {
+			this.applyLiveState({ ...value, target: 'audioActivity' })
+		}
+	}
+
 	async refreshPersonDistributors(backend: Backend): Promise<void> {
 		const request = {}
 		this.personDistributorRequest = request
@@ -399,6 +414,7 @@ export class Store {
 	clearLiveState(): void {
 		this.productionSnapshots.clear()
 		this.liveStateGeneration++
+		this.audioActivityRequest = undefined
 		this.personDistributorRequest = undefined
 		this.liveStates.clear()
 		this.musicFollowerStates.clear()

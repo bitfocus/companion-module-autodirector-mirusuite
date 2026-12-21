@@ -4,7 +4,7 @@ import { MiruSuiteModuleInstance } from '../main.js'
 import { getComponentOfType } from '../scripts/helpers.js'
 import createClient, { type Client } from 'openapi-fetch'
 import type { components, paths } from './openapi.js'
-import { productionFeedbacks } from '../production.js'
+import { productionFeedbacks, refreshProduction } from '../production.js'
 import type {
 	ActivePreset,
 	Device,
@@ -28,6 +28,7 @@ export default class Backend {
 	private self: MiruSuiteModuleInstance
 	private baseUrl: string | undefined = undefined
 	private _client: Client<paths> | undefined = undefined
+	private recoveringConnection = false
 
 	get client(): Client<paths> {
 		if (this._client === undefined) {
@@ -61,7 +62,7 @@ export default class Backend {
 						response.status === 409 && new URL(requestUrl, this.baseUrl).pathname === '/api/projects/load'
 					const pathname = new URL(requestUrl, this.baseUrl).pathname
 					const productionEndpoint =
-						/^(?:\/api\/autocut\/(?:ambientMode(?:Override)?|videoOverride\/\d+)|\/api\/switcher\/edl(?:\/(?:start|stop))?|\/api\/projects\/active\/presets\/unreachable|\/api\/devices\/\d+\/person-distributor\/.*)$/.test(
+						/^(?:\/api\/autocut\/(?:ambientMode(?:Override)?|audioActivity|videoOverride\/\d+)|\/api\/switcher\/edl(?:\/(?:start|stop))?|\/api\/projects\/active\/presets\/unreachable|\/api\/devices\/\d+\/person-distributor\/.*)$/.test(
 							pathname,
 						)
 					// Optional endpoints and rejected production commands do not change connection health.
@@ -72,13 +73,12 @@ export default class Backend {
 					if (projectLoadConflict) return response
 					// Recover once, without letting HTTP success hide a broken event stream.
 					if (
+						!this.recoveringConnection &&
 						this.self.connectionState === 'Disconnected' &&
 						this.self.guiStreamConnected &&
 						this.self.store.hasConfiguration
 					) {
-						this.self.connectionState = 'Connected'
-						this.self.updateStatus(InstanceStatus.Ok)
-						this.self.updateVariableValues()
+						void this.recoverConnection()
 					}
 					return response
 				} catch (error) {
@@ -131,8 +131,41 @@ export default class Backend {
 		}
 	}
 
+	private async recoverConnection(): Promise<void> {
+		const { backend, store } = this.self
+		if (backend && backend !== this) return
+		const generation = store.liveStateGeneration
+		const current = () =>
+			this.self.backend === backend && this.self.guiStreamConnected && store.liveStateGeneration === generation
+		let definitionsChanged = false
+		this.recoveringConnection = true
+		try {
+			if (backend === this) {
+				// The switcher type was cleared, and EDL refresh needs it to identify an ATEM.
+				const inputsChanged = await store.loadLiveInputs()
+				if (!current()) return
+				definitionsChanged = (await refreshProduction(this.self)) || inputsChanged
+			}
+			if (!current()) return
+			this.self.connectionState = 'Connected'
+			this.self.updateStatus(InstanceStatus.Ok)
+			if (definitionsChanged) this.self.updateDefinitions()
+			this.self.updateVariableValues()
+			if (backend === this)
+				this.self.checkFeedbacks('liveDevice', 'liveInput', 'switcherBusInput', ...productionFeedbacks)
+		} catch (error) {
+			this.self.log('warn', `Could not restore MiruSuite production state after HTTP recovery: ${String(error)}`)
+		} finally {
+			this.recoveringConnection = false
+		}
+	}
+
 	async loadAmbientMode(): Promise<components['schemas']['AmbientModeStatus'] | undefined> {
 		return (await this.client.GET('/api/autocut/ambientMode')).data
+	}
+
+	async loadAudioActivity(): Promise<components['schemas']['AudioActivity'] | undefined> {
+		return (await this.client.GET('/api/autocut/audioActivity')).data
 	}
 
 	async setAmbientMode(override: components['schemas']['AmbientModeOverride']): Promise<void> {
