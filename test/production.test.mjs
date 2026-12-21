@@ -1,6 +1,7 @@
 /* eslint n/no-unsupported-features/node-builtins: "off", n/no-unpublished-import: "off" */
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { combineRgb } from '@companion-module/base'
 import Backend from '../dist/api/backend.js'
 import { MiruSuiteModuleInstance } from '../dist/main.js'
 import { EventHandler } from '../dist/scripts/eventhandler.js'
@@ -247,3 +248,151 @@ test(
 		])
 	},
 )
+
+function edlFixture({ type = 'ATEM', recording = false, getFails = false, postStatus = 200 } = {}) {
+	const { self, store, backend } = distributorFixture()
+	const logs = []
+	self.log = (level, message) => logs.push(`${level}: ${message}`)
+	store.switcherState = { type, connectionStatus: 'CONNECTED', programs: [], preview: [] }
+	const posts = []
+	const gets = []
+	const ok = { ok: true, status: 200 }
+	backend._client = {
+		GET: async (path) => {
+			gets.push(path)
+			if (getFails) return { data: undefined, response: { ok: false, status: 404 } }
+			return { data: { recording, filename: recording ? 'show.edl' : undefined }, response: ok }
+		},
+		POST: async (path) => {
+			posts.push(path)
+			if (postStatus !== 200) return { data: undefined, response: { ok: false, status: postStatus } }
+			recording = path.endsWith('/start')
+			return { data: { recording, filename: recording ? 'show.edl' : undefined }, response: ok }
+		},
+	}
+	return { self, store, logs, posts, gets }
+}
+
+test('Start EDL reads the recorder at press time, not a stale snapshot, and reports the result', async () => {
+	const { self, store, logs, posts } = edlFixture({ recording: false })
+	store.productionSnapshots.edl = { recording: true, filename: 'stale.edl' }
+	await productionActions(self).setEdlRecording.callback({ options: { mode: 'start' } })
+	assert.deepEqual(posts, ['/api/switcher/edl/start'])
+	assert.equal(store.productionSnapshots.edl.recording, true)
+	assert.equal(store.productionSnapshots.edl.filename, 'show.edl')
+	assert.ok(
+		logs.some((line) => line.startsWith('info: EDL start accepted')),
+		logs.join('\n'),
+	)
+})
+
+test('Start EDL sends when MiruSuite reports no recorder state, and logs that it did', async () => {
+	const { self, logs, posts } = edlFixture({ getFails: true })
+	await productionActions(self).setEdlRecording.callback({ options: { mode: 'start' } })
+	assert.deepEqual(posts, ['/api/switcher/edl/start'])
+	assert.ok(
+		logs.some((line) => line.startsWith('warn: MiruSuite did not report an EDL recording state')),
+		logs.join('\n'),
+	)
+})
+
+test('Start EDL does nothing when the recorder is already running, and says so', async () => {
+	const { self, logs, posts } = edlFixture({ recording: true })
+	await productionActions(self).setEdlRecording.callback({ options: { mode: 'start' } })
+	assert.deepEqual(posts, [])
+	assert.ok(
+		logs.some((line) => line.includes('already reports recording on')),
+		logs.join('\n'),
+	)
+})
+
+test('Stop EDL works on any connected switcher, not only an ATEM', async () => {
+	const { self, logs, posts } = edlFixture({ type: 'OBS', recording: true })
+	await productionActions(self).setEdlRecording.callback({ options: { mode: 'stop' } })
+	assert.deepEqual(posts, ['/api/switcher/edl/stop'])
+	assert.ok(
+		logs.some((line) => line.startsWith('info: EDL stop accepted')),
+		logs.join('\n'),
+	)
+})
+
+test('EDL commands are refused, with a log line, while the switcher is disconnected', async () => {
+	const { self, store, logs, posts, gets } = edlFixture({ recording: false })
+	store.switcherState = { ...store.switcherState, connectionStatus: 'DISCONNECTED' }
+	await productionActions(self).setEdlRecording.callback({ options: { mode: 'start' } })
+	assert.deepEqual(posts, [])
+	assert.deepEqual(gets, [])
+	assert.ok(
+		logs.some((line) => line.startsWith('warn: EDL start ignored: the switcher is not connected')),
+		logs.join('\n'),
+	)
+})
+
+test('a rejected EDL command is logged as an error and does not leave the next press blocked', async () => {
+	const { self, logs, posts } = edlFixture({ recording: false, postStatus: 500 })
+	await productionActions(self).setEdlRecording.callback({ options: { mode: 'start' } })
+	assert.deepEqual(posts, ['/api/switcher/edl/start'])
+	assert.ok(
+		logs.some((line) => line.startsWith('error: EDL start failed')),
+		logs.join('\n'),
+	)
+	await productionActions(self).setEdlRecording.callback({ options: { mode: 'start' } })
+	assert.equal(posts.length, 2)
+})
+
+test('a only-pending decision confirms the single pending redistribution, and its feedback is yellow', async () => {
+	const { self, backend, state, pending } = distributorFixture()
+	const requests = []
+	backend._client = {
+		GET: async () => ({ data: state }),
+		POST: async (path, params) => {
+			requests.push({ path, ...params })
+			return { response: { ok: true, status: 201 } }
+		},
+	}
+	assert.equal(productionPresets(self)['distributorStatus-8'], undefined)
+	assert.equal(productionFeedbackDefinitions(self).redistributionPending.defaultStyle.bgcolor, combineRgb(255, 204, 0))
+	assert.equal(
+		productionFeedbackDefinitions(self).redistributionPending.callback({ options: { distributorId: 8, deviceId: -1 } }),
+		true,
+	)
+	await productionActions(self).decideRedistribution.callback({
+		options: { distributorId: 8, deviceId: -1, mode: 'confirm' },
+	})
+	assert.deepEqual(requests, [
+		{
+			path: '/api/devices/{deviceId}/person-distributor/confirm',
+			params: { path: { deviceId: 8 } },
+			body: { cameraDeviceId: 3, personId: pending.personId },
+		},
+	])
+})
+
+test('a only-pending decision does nothing and explains itself when several redistributions are pending', async () => {
+	const { self, store, backend, pending } = distributorFixture()
+	const logs = []
+	self.log = (level, message) => logs.push(`${level}: ${message}`)
+	store.applyLiveState({
+		target: 'personDistributor',
+		deviceId: 8,
+		pending: [pending, { ...pending, personId: 42 }],
+		cameras: [],
+	})
+	self.updateVariableValues()
+	const requests = []
+	backend._client = {
+		GET: async () => ({ data: store.getLiveState('personDistributor', 8) }),
+		POST: async (path) => {
+			requests.push(path)
+			return { response: { ok: true, status: 201 } }
+		},
+	}
+	await productionActions(self).decideRedistribution.callback({
+		options: { distributorId: 8, deviceId: -1, mode: 'confirm' },
+	})
+	assert.deepEqual(requests, [])
+	assert.ok(
+		logs.some((line) => line.includes('2 redistributions are pending')),
+		logs.join('\n'),
+	)
+})

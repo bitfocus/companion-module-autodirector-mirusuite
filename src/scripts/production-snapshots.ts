@@ -36,7 +36,8 @@ export class ProductionSnapshots {
 				break
 			}
 			case 'edl': {
-				const value = store.getSwitcherState().type === 'ATEM' ? await backend.loadEdlRecording() : undefined
+				const value =
+					store.getSwitcherState().connectionStatus === 'CONNECTED' ? await backend.loadEdlRecording() : undefined
 				if (current()) this.edl = value
 				break
 			}

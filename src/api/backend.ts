@@ -141,7 +141,7 @@ export default class Backend {
 		this.recoveringConnection = true
 		try {
 			if (backend === this) {
-				// The switcher type was cleared, and EDL refresh needs it to identify an ATEM.
+				// The switcher state was cleared, and the EDL refresh needs it to know whether a switcher is connected.
 				const inputsChanged = await store.loadLiveInputs()
 				if (!current()) return
 				definitionsChanged = (await refreshProduction(this.self)) || inputsChanged
@@ -194,10 +194,10 @@ export default class Backend {
 		return (await this.client.GET('/api/switcher/edl')).data
 	}
 
-	async setEdlRecording(recording: boolean): Promise<void> {
-		this.requireProductionSuccess(
-			await this.client.POST(recording ? '/api/switcher/edl/start' : '/api/switcher/edl/stop'),
-		)
+	async setEdlRecording(recording: boolean): Promise<components['schemas']['EdlRecordingStatus'] | undefined> {
+		const result = await this.client.POST(recording ? '/api/switcher/edl/start' : '/api/switcher/edl/stop')
+		this.requireProductionSuccess(result)
+		return result.data
 	}
 
 	async loadUnreachablePresets(): Promise<components['schemas']['UnreachablePreset'][] | undefined> {

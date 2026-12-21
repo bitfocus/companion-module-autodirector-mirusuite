@@ -103,8 +103,12 @@ function distributorCameras(self: MiruSuiteModuleInstance) {
 	)
 }
 
-function distributorOptions(self: MiruSuiteModuleInstance) {
+// anyLabel adds the -1 choice, meaning any camera of the distributor (used by the distributor's status key).
+function distributorOptions(self: MiruSuiteModuleInstance, anyLabel?: string) {
 	const cameras = new Set(distributorCameras(self).map(({ cameraId }) => cameraId))
+	const cameraChoices = createDeviceOptions(
+		self.store.getDevices().filter(({ id }) => id !== undefined && cameras.has(id)),
+	)
 	return [
 		dropdown(
 			'distributorId',
@@ -114,7 +118,7 @@ function distributorOptions(self: MiruSuiteModuleInstance) {
 		dropdown(
 			'deviceId',
 			'Camera',
-			createDeviceOptions(self.store.getDevices().filter(({ id }) => id !== undefined && cameras.has(id))),
+			anyLabel === undefined ? cameraChoices : [{ id: -1, label: anyLabel }, ...cameraChoices],
 		),
 	]
 }
@@ -127,16 +131,46 @@ async function updateProduction(self: MiruSuiteModuleInstance, status: Productio
 
 const redistributionInFlight = new WeakMap<MiruSuiteModuleInstance, Set<string>>()
 const edlCommandInFlight = new WeakSet<MiruSuiteModuleInstance>()
+const pendingStyle = { bgcolor: combineRgb(255, 204, 0), color: combineRgb(0, 0, 0) }
 
-async function decide(self: MiruSuiteModuleInstance, distributorId: number, cameraId: number, confirm: boolean) {
+async function decide(
+	self: MiruSuiteModuleInstance,
+	distributorId: number,
+	requestedCameraId: number,
+	confirm: boolean,
+) {
 	const backend = self.backend
 	const store = self.store
 	const projectId = store.getActiveProject()?.id
 	const generation = store.liveStateGeneration
+	const pending = distributorState(self, distributorId)?.pending ?? []
+	// The status key acts only on the single pending proposal; with several, the camera keys choose.
+	const cameraId = requestedCameraId === -1 && pending.length === 1 ? pending[0].deviceId : requestedCameraId
+	if (cameraId === undefined || cameraId === -1) {
+		const message =
+			pending.length === 0
+				? 'no redistribution is pending'
+				: `${pending.length} redistributions are pending; press the key of the camera you want to decide`
+		return self.log(
+			'info',
+			`Person Distributor ${distributorId}: ${confirm ? 'confirm' : 'dismiss'} skipped, ${message}`,
+		)
+	}
 	const key = distributorPrefix(distributorId, cameraId)
 	const published = publishedProposals.get(self)
 	const proposal = published?.generation === generation ? published.proposals.get(key) : undefined
-	if (!backend || !proposal || store.projectRefreshes || self.connectionState !== 'Connected') return
+	if (!backend || store.projectRefreshes || self.connectionState !== 'Connected') {
+		return self.log(
+			'warn',
+			`Person Distributor ${distributorId}: redistribution command ignored, MiruSuite is not connected`,
+		)
+	}
+	if (!proposal) {
+		return self.log(
+			'info',
+			`Person Distributor ${distributorId}: no current proposal for camera ${cameraId}; press again after its key shows the subject`,
+		)
+	}
 	const inFlight = redistributionInFlight.get(self) ?? new Set<string>()
 	if (inFlight.has(key)) return
 	redistributionInFlight.set(self, inFlight)
@@ -233,19 +267,38 @@ export function productionActions(
 			callback: async ({ options }) => {
 				const backend = self.backend
 				const mode = options.mode
-				const recording = self.store.productionSnapshots.edl?.recording
-				if (
-					!backend ||
-					edlCommandInFlight.has(self) ||
-					recording === undefined ||
-					self.store.getSwitcherState().connectionStatus !== 'CONNECTED' ||
-					(mode !== 'start' && mode !== 'stop') ||
-					recording === (mode === 'start')
-				)
-					return
+				if (mode !== 'start' && mode !== 'stop') return self.log('warn', `EDL: unknown mode "${String(mode)}"`)
+				if (!backend || self.connectionState !== 'Connected') {
+					return self.log('warn', `EDL ${mode} ignored: MiruSuite is not connected`)
+				}
+				if (self.store.getSwitcherState().connectionStatus !== 'CONNECTED') {
+					return self.log('warn', `EDL ${mode} ignored: the switcher is not connected in MiruSuite`)
+				}
+				if (edlCommandInFlight.has(self)) {
+					return self.log('info', `EDL ${mode} ignored: a previous EDL command is still running`)
+				}
 				edlCommandInFlight.add(self)
+				const start = mode === 'start'
 				try {
-					await backend.setEdlRecording(mode === 'start')
+					// Read the state at press time: the cached snapshot may be missing or stale.
+					await refreshProduction(self, 'edl')
+					const recording = self.store.productionSnapshots.edl?.recording
+					if (recording === start) {
+						return self.log(
+							'info',
+							`EDL ${mode} skipped: MiruSuite already reports recording ${recording ? 'on' : 'off'}`,
+						)
+					}
+					if (recording === undefined) {
+						self.log('warn', `MiruSuite did not report an EDL recording state; sending EDL ${mode} anyway`)
+					}
+					self.log('info', `Sending EDL ${mode} to MiruSuite`)
+					const status = await backend.setEdlRecording(start)
+					if (status) self.store.productionSnapshots.edl = status
+					const edl = self.store.productionSnapshots.edl
+					self.log('info', `EDL ${mode} accepted: recording ${String(edl?.recording)}, file ${edl?.filename ?? 'none'}`)
+				} catch (error) {
+					self.log('error', `EDL ${mode} failed: ${String(error)}`)
 				} finally {
 					try {
 						if (self.backend === backend) await updateProduction(self, 'edl')
@@ -258,7 +311,7 @@ export function productionActions(
 		decideRedistribution: {
 			name: 'Person Distributor: Confirm or Dismiss Redistribution',
 			options: [
-				...distributor,
+				...distributorOptions(self, 'Only pending redistribution'),
 				dropdown('mode', 'Decision', [
 					{ id: 'confirm', label: 'Confirm' },
 					{ id: 'dismiss', label: 'Dismiss' },
@@ -379,11 +432,12 @@ export function productionFeedbackDefinitions(
 		},
 		redistributionPending: {
 			...base,
+			defaultStyle: pendingStyle,
 			name: 'Person Distributor: Redistribution Pending',
-			options: distributor,
+			options: distributorOptions(self, 'Any camera'),
 			callback: ({ options }) =>
 				distributorState(self, Number(options.distributorId))?.pending?.some(
-					(proposal) => proposal.deviceId === Number(options.deviceId),
+					(proposal) => Number(options.deviceId) === -1 || proposal.deviceId === Number(options.deviceId),
 				) === true,
 		},
 		manualAssignment: {
@@ -501,7 +555,7 @@ export function productionPresets(self: MiruSuiteModuleInstance): CategorizedPre
 			presets['ambientMode-' + id] = preset
 		}
 	}
-	if (production.edl) {
+	if (self.store.getSwitcherState().connectionStatus === 'CONNECTED') {
 		for (const [mode, label] of [
 			['start', 'Start EDL'],
 			['stop', 'Stop EDL'],
@@ -542,24 +596,19 @@ export function productionPresets(self: MiruSuiteModuleInstance): CategorizedPre
 					[feedback('audioActivity', { deviceId: id, mode })],
 				)
 		}
-		if (components?.personDistributor) {
-			const preset = button('Person Distributor', label + '\nPending', [], [])
-			preset.style.text += '\n' + variableText('distributor_' + id + '_pending_count')
-			presets['distributorStatus-' + id] = preset
-		}
 	}
 	for (const { distributorId, cameraId, name } of distributorCameras(self)) {
 		const options = { distributorId, deviceId: cameraId }
 		const prefix = distributorPrefix(distributorId, cameraId)
 		for (const [mode, label] of [
-			['confirm', 'Confirm'],
-			['dismiss', 'Dismiss'],
+			['confirm', 'Accept'],
+			['dismiss', 'Decline'],
 		]) {
 			const preset = button(
 				'Person Distributor',
 				label + '\n' + name,
 				[action('decideRedistribution', { ...options, mode })],
-				[feedback('redistributionPending', options)],
+				[feedback('redistributionPending', options, pendingStyle)],
 			)
 			preset.style.text += '\n' + variableText(prefix + '_pending_subject')
 			presets[prefix + '-' + mode] = preset
