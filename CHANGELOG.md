@@ -1,6 +1,11 @@
 # Release notes
 
-## Unreleased
+## 1.1.2 - 2026-12-21
+
+- Add live production controls: AutoCut ambient mode and presentation video override, Audio Activity speaking and playing status, Preset Unreachable feedback, Start and Stop EDL, and Person Distributor Accept, Decline and Release.
+- EDL recording works on any connected switcher, not only ATEM. Each press reads the current recorder state and logs what it did.
+- Person Distributor presets: Accept and Decline for each distributed camera, with yellow pending feedback.
+- Production commands rejected by MiruSuite no longer mark the connection as disconnected, and live state is restored after HTTP recovery.
 
 - Fix packaged installs failing to load presets and variables; embed small PTZ graphics.
 - Migrate passwords for existing 1.0.3 connections in a new upgrade step.
