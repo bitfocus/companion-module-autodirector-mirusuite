@@ -122,7 +122,8 @@ export class EventHandler {
 				}
 				case 'PROJECT_UPDATED': {
 					this.self.store.projectRefreshes++
-					this.self.store.clearLiveState()
+					// A real project change already clears all live state in loadConfiguration.
+					this.self.store.clearProductionState()
 					this.self.updateVariableValues()
 					this.self.checkFeedbacks(...productionFeedbacks)
 					try {

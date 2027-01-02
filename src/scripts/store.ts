@@ -411,8 +411,13 @@ export class Store {
 		)
 	}
 
-	clearLiveState(): void {
+	/** Drops only the fetched production snapshots. Streamed live state stays until the project really changes. */
+	clearProductionState(): void {
 		this.productionSnapshots.clear()
+	}
+
+	clearLiveState(): void {
+		this.clearProductionState()
 		this.liveStateGeneration++
 		this.audioActivityRequest = undefined
 		this.personDistributorRequest = undefined

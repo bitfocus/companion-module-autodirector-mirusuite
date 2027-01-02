@@ -601,8 +601,8 @@ export function productionPresets(self: MiruSuiteModuleInstance): CategorizedPre
 		const options = { distributorId, deviceId: cameraId }
 		const prefix = distributorPrefix(distributorId, cameraId)
 		for (const [mode, label] of [
-			['confirm', 'Accept'],
-			['dismiss', 'Decline'],
+			['confirm', 'Confirm'],
+			['dismiss', 'Dismiss'],
 		]) {
 			const preset = button(
 				'Person Distributor',

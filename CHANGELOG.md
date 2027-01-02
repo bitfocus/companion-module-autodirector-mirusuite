@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.2.0 - 2027-01-02
+
+- Versioning correction: the live production controls first shipped in 1.1.2 (AutoCut ambient mode and presentation override, Audio Activity, Preset Unreachable, EDL, Person Distributor). They are new features and are versioned as a minor release, 1.2.0.
+- Person Distributor presets and help now use the action's own terms: Confirm and Dismiss (previously labelled Accept and Decline).
+- Fix live state such as the AutoCut countdown being blanked on every project update; only a real project change or a lost stream clears it now.
+
 ## 1.1.2 - 2026-12-21
 
 - Add live production controls: AutoCut ambient mode and presentation video override, Audio Activity speaking and playing status, Preset Unreachable feedback, Start and Stop EDL, and Person Distributor Accept, Decline and Release.

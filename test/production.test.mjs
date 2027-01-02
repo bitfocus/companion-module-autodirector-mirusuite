@@ -160,6 +160,26 @@ test('a project update restores the playing tally without waiting for another au
 	)
 })
 
+test('a project update for the same project keeps streamed AutoCut state and clears production snapshots', async (t) => {
+	const { self, store, backend } = distributorFixture()
+	self.updateConfiguration = MiruSuiteModuleInstance.prototype.updateConfiguration
+	self.eventHandler = null
+	t.mock.method(globalThis, 'fetch', async (request) => {
+		const path = new URL(request.url).pathname
+		if (path === '/api/devices') return Response.json(store.getDevices())
+		if (path === '/api/projects/active') return Response.json({ id: 10 })
+		return Response.json([])
+	})
+	await backend.setup('127.0.0.1', 8080)
+	await store.loadConfiguration()
+	store.applyLiveState({ target: 'autoCutState', state: 'SPEAKER', scheduledTime: 8, remainingTime: 6 })
+	store.productionSnapshots.edl = { recording: true, filename: 'show.edl' }
+	const handler = new EventHandler(self, '127.0.0.1', 8080, '', '')
+	await handler.handleMessage(JSON.stringify({ type: 'PROJECT_UPDATED' }))
+	assert.equal(store.getLiveState('autoCutState')?.state, 'SPEAKER')
+	assert.equal(store.productionSnapshots.edl, undefined)
+})
+
 test('a stream update takes precedence over an audio activity poll already in flight', async (t) => {
 	const { self, store, backend } = distributorFixture()
 	store.getDeviceById(3).components.playoutAutoCut = {}
